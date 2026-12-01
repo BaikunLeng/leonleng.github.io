@@ -237,31 +237,6 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
    <p class="research-status"><span>Accepted at Nanyang Blockchain Conference 2026</span> <span class="research-link-separator" aria-hidden="true">/</span> <a href="https://hascidb.org/" target="_blank" rel="noopener noreferrer">Website</a> <span class="research-link-separator" aria-hidden="true">/</span> <a href="https://adelinewen.com/papers/Wen2026-HasciDB-NBC.pdf" target="_blank" rel="noopener noreferrer">Paper</a></p>
    </div>
   </article>
-  </div>
- </section>
-
- <section class="research-section" aria-labelledby="working-heading" data-section="working">
-  <h2 class="section-heading" id="working-heading">Working Papers</h2>
-  <div class="research-grid">
-
-  <article class="research-item" data-topic="others" id="optimal-capping">
-   <figure class="research-figure film-player">
-    <video class="research-demo-video" width="1280" height="720" controls playsinline preload="metadata" poster="images/research/capping-cover-wide.jpg" aria-label="Choosing the Cap: fourteen-slide research explanation with English AI narration and subtitles">
-     <source src="images/research/capping-narrated-wide.mp4" type="video/mp4" />
-     <track kind="captions" src="images/research/capping-narrated-20261123-v2.vtt" srclang="en" label="English" />
-     <a href="images/research/capping-narrated-20261123-v2.mp4">Watch the narrated capping paper explanation</a>
-    </video>
-   </figure>
-   <div class="research-caption">
-   <h3>Optimal Capping Theory for Heavy-Tailed Metrics in Experimentation</h3>
-   <p class="research-byline">Haonan Deng, <strong>Leon Leng</strong>, and Tu Ni</p>
-   <p class="research-topic-label">2026 · Others <span class="research-tag">Experiment Design</span> <span class="research-tag">Capping</span> <span class="research-tag">Industry</span></p>
-   <p class="research-collaboration">Working with <a href="https://www.bellstatistics.com/" target="_blank" rel="noopener noreferrer">Bell Statistics</a></p>
-   <p class="research-tldr"><strong>TL;DR:</strong> A few big spenders can make revenue experiments noisy. Capping their spending reduces noise, but may also remove real treatment gains. We use a prespecified belief about how treatment changes spending to choose the cap with the highest predicted signal-to-noise ratio, then estimate and test the capped effect using the same experiment’s observed data. Our first theorem bounds selection loss relative to the best score under that belief—not the true optimal cap. Our second shows that, under additional conditions including localization of near-optimal caps and a local capped-effect null, the test asymptotically controls false positives despite reusing the data. The belief need not be correct, but must be fixed independently of treatment assignment. Simulations show why this distinction matters: choosing the largest observed t-statistic inflates false positives, while a poorly matched belief can miss genuine revenue growth. Learning the belief from the same experiment remains work in progress.</p>
-   <p class="research-status">Working paper · <a href="https://drive.google.com/file/d/1cPPPD7eByqxMqwyQn5q5gD-hFD2KCxBE/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Draft available upon request</a></p>
-   </div>
-  </article>
-
   <article class="research-item" data-topic="knowledge" id="experiment-knowledge">
    <figure class="research-figure film-player">
     <video class="research-demo-video" width="1920" height="1080" controls playsinline preload="metadata" poster="images/research/experimentwiki-mit/system-map.svg" aria-label="ExperimentWiki, CODE@MIT slides 3 through 8 with English narration and captions">
@@ -284,7 +259,32 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
      <p class="research-tldr">We distinguish two learning mechanisms. Continual learning keeps the system workflow fixed and uses new experiments or held-out historical experiments to test and revise existing conclusions. Self-improvement can keep the data fixed while using independent statistical recomputation, LLM review of execution traces, and human feedback to identify errors in tool selection, question routing, or analysis workflows. Proposed repairs are retested and retained only if they do not degrade existing performance. The first improves what the system knows; the second improves how it works.</p>
      <p class="research-tldr">The research focuses on continually accumulating, validating, and revising knowledge. Higher-level patterns and mechanism explanations remain hypotheses with varying evidential support, rather than established causal conclusions. Reliable self-improvement also depends on the reliability of the verifiers themselves.</p>
     </details>
-   <p class="research-status"><span>Accepted at MIT CODE 2026 · Draft available upon request</span> <span class="research-link-separator" aria-hidden="true">/</span> <a href="images/research/experimentwiki-mit/slides.html?v=mit-talk-script">Slides</a></p>
+   <p class="research-status"><span>Accepted at MIT CODE 2026 ·</span> <a href="https://drive.google.com/file/d/13oCldIa9qxKr-omXEFvx1ZCfF_pwhfN8/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Draft available upon request</a> <span class="research-link-separator" aria-hidden="true">/</span> <a href="images/research/experimentwiki-mit/slides.html?v=mit-talk-script">Slides</a></p>
+   </div>
+  </article>
+
+  </div>
+ </section>
+
+ <section class="research-section" aria-labelledby="working-heading" data-section="working">
+  <h2 class="section-heading" id="working-heading">Working Papers</h2>
+  <div class="research-grid">
+
+  <article class="research-item" data-topic="others" id="optimal-capping">
+   <figure class="research-figure film-player">
+    <video class="research-demo-video" width="1280" height="720" controls playsinline preload="metadata" poster="images/research/capping-cover-wide.jpg" aria-label="Choosing the Cap: fourteen-slide research explanation with English AI narration and subtitles">
+     <source src="images/research/capping-narrated-wide.mp4" type="video/mp4" />
+     <track kind="captions" src="images/research/capping-narrated-20261123-v2.vtt" srclang="en" label="English" />
+     <a href="images/research/capping-narrated-20261123-v2.mp4">Watch the narrated capping paper explanation</a>
+    </video>
+   </figure>
+   <div class="research-caption">
+   <h3>Optimal Capping Theory for Heavy-Tailed Metrics in Experimentation</h3>
+   <p class="research-byline">Haonan Deng, <strong>Leon Leng</strong>, and Tu Ni</p>
+   <p class="research-topic-label">2026 · Others <span class="research-tag">Experiment Design</span> <span class="research-tag">Capping</span> <span class="research-tag">Industry</span></p>
+   <p class="research-collaboration">Working with <a href="https://www.bellstatistics.com/" target="_blank" rel="noopener noreferrer">Bell Statistics</a></p>
+   <p class="research-tldr"><strong>TL;DR:</strong> A few big spenders can make revenue experiments noisy. Capping their spending reduces noise, but may also remove real treatment gains. We use a prespecified belief about how treatment changes spending to choose the cap with the highest predicted signal-to-noise ratio, then estimate and test the capped effect using the same experiment’s observed data. Our first theorem bounds selection loss relative to the best score under that belief—not the true optimal cap. Our second shows that, under additional conditions including localization of near-optimal caps and a local capped-effect null, the test asymptotically controls false positives despite reusing the data. The belief need not be correct, but must be fixed independently of treatment assignment. Simulations show why this distinction matters: choosing the largest observed t-statistic inflates false positives, while a poorly matched belief can miss genuine revenue growth. Learning the belief from the same experiment remains work in progress.</p>
+   <p class="research-status">Working paper · <a href="https://drive.google.com/file/d/1cPPPD7eByqxMqwyQn5q5gD-hFD2KCxBE/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Draft available upon request</a></p>
    </div>
   </article>
 
