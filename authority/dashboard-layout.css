@@ -28,3 +28,22 @@ article{grid-template-columns:minmax(310px,.92fr) minmax(0,2fr);gap:18px;align-i
 .research-overview h2{margin:0;font:normal clamp(23px,2.2vw,32px)/1.18 var(--serif);color:#245c56}
 .research-overview p{max-width:80ch;margin:0 0 10px;line-height:1.62}
 @media(max-width:780px){.research-overview section{grid-template-columns:1fr;gap:7px}}
+
+.regime-film{margin:20px 0 24px;border:1px solid var(--line);border-radius:7px;background:#fffefa;padding:clamp(16px,2vw,30px)}
+.regime-film figcaption{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.regime-film h3{margin:0;font:normal 27px/1.2 var(--serif)}.regime-film figcaption p{margin:4px 0;color:var(--muted)}
+.regime-film button{border:1px solid var(--line);background:white;border-radius:4px;color:var(--ink);padding:6px 10px;cursor:pointer;white-space:nowrap}
+.film-lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.film-lane{--tone:#246f64;border-top:3px solid var(--tone)}.film-lane.rust{--tone:#9e5539}.film-lane.blue{--tone:#406483}
+.film-lane h4{display:flex;gap:10px;align-items:baseline;margin:12px 0;font:normal 21px/1.25 var(--serif)}
+.film-lane small{font:600 12px system-ui;color:var(--tone)}
+.film-lane ol{margin:0;padding:0;list-style:none}
+.film-lane li{position:relative;margin-left:7px;padding:8px 8px 12px 18px;min-height:91px;border-left:2px solid #d5dad4}
+.film-lane li:last-child{border-left-color:transparent}
+.film-lane li:before{content:"";position:absolute;left:-6px;top:14px;width:10px;height:10px;border-radius:50%;background:#b7c2bb}
+.film-lane b,.film-lane span{display:block}.film-lane span{color:var(--muted);font-size:13px}
+.film-lane li.active{background:#f0f4ee}.film-lane li.active:before{background:var(--tone);box-shadow:0 0 0 3px #fffefa}
+.film-lane li.flowing:not(:last-child):after{content:"";position:absolute;left:-4px;top:16px;background:var(--tone);width:6px;height:6px;border-radius:50%;animation:follow-evidence 2.8s ease-in-out both}
+@keyframes follow-evidence{0%,30%{top:16px;opacity:0}38%{opacity:1}95%,100%{top:calc(100% + 16px);opacity:1}}
+@media(max-width:780px){.film-lanes{grid-template-columns:1fr;gap:12px}.film-lane li{min-height:0}.regime-film figcaption{align-items:flex-start;flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.film-lane li.flowing:after{animation:none!important;display:none}}
