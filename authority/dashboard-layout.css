@@ -1,0 +1,25 @@
+:root{--ink:#172f30;--muted:#536361;--line:#d1d8ce;--paper:#f8f7f2;--serif:"Baskerville","Iowan Old Style",Georgia,serif}
+body{background:var(--paper);color:var(--ink)}
+main{max-width:1330px;padding:20px clamp(18px,4vw,58px) 65px}
+.mast,nav{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:0 0 13px}
+.mast a,nav a,.comparison>a{text-decoration:none;color:#245c56;font-weight:600}.mast a:hover,nav a:hover,.comparison>a:hover{text-decoration:underline}
+.opening{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(26px,5vw,84px);align-items:center;padding:clamp(25px,4vw,58px) 0}
+.opening h1{font:normal clamp(54px,6.8vw,104px)/.94 var(--serif);letter-spacing:-.055em;margin:14px 0 0}
+.opening h1 em{color:#256960;font-weight:400}
+.paper-title{font-size:13px;letter-spacing:.035em;color:#53605b}
+.background h2,.institutions h2{font:normal 25px/1.15 var(--serif);margin:0 0 10px}
+.background p:first-of-type{font:normal clamp(19px,2vw,26px)/1.32 var(--serif);color:var(--ink)}
+.background p:last-of-type,.institutions p{color:var(--muted);font-size:14px;line-height:1.52}
+.institutions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--line);padding:19px 0;gap:24px}
+.institutions>div+div{border-left:1px solid var(--line);padding-left:24px}
+.institutions p{margin:0}.institutions h2{font-size:22px}
+nav{justify-content:flex-start;gap:24px;margin:0 0 20px;padding:12px 0}
+article{grid-template-columns:minmax(310px,.92fr) minmax(0,2fr);gap:18px;align-items:start}
+#plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.plot,.authority-lab{border-color:var(--line);border-radius:6px;margin:0;padding:18px}
+.plot h2,.authority-lab h4{font:normal 23px/1.16 var(--serif);color:var(--ink)}
+.plot label{font-size:13px}.plot svg{margin:12px 0 4px}
+.comparison{margin:28px 0 0;padding:clamp(18px,2.6vw,36px)}
+.comparison h2{font-size:32px}.comparison #market{padding:12px 0;gap:12px}.comparison #compare-status{padding:10px;background:#edf3ec}
+@media(min-width:781px) and (max-width:1060px){#plots{grid-template-columns:1fr}}
+@media(max-width:780px){.opening{grid-template-columns:1fr;gap:20px}.opening h1 br{display:none}.opening h1 em:before{content:" "}.institutions{grid-template-columns:1fr;gap:13px}.institutions>div+div{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:12px}.institutions h2{margin-bottom:4px}article,#plots{grid-template-columns:1fr}nav{gap:8px 16px}.panel-vector{grid-column:1/-1}}
