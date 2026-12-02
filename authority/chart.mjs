@@ -344,7 +344,7 @@ function update(event){
   if(drawn) drawDensity();
   const bins=histogram(pop,result.intervals);
   drawDist(bins);drawCurves(share,result);
-  if(document.getElementById('plots')) document.dispatchEvent(new CustomEvent('crowd-results',{detail:{results,bins,rho}}));
+  if(document.getElementById('plots')) document.dispatchEvent(new CustomEvent('crowd-results',{detail:{results,bins,rho,result}}));
 }
 function selectPoint(e){
   const box=curves.getBoundingClientRect(), pct=100*(e.clientX-box.left-35)/(box.width-47);

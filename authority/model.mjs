@@ -58,7 +58,7 @@ function cdf(e,shape,lo,hi) {
   if (shape === 'tails') return 2*Math.asin(Math.sqrt(z))/Math.PI;
   return z;
 }
-function betaDistribution(mean,variance) {
+export function betaDistribution(mean,variance) {
   const k=mean*(1-mean)/variance-1, a=mean*k, b=(1-mean)*k;
   const logNorm=logGamma(k)-logGamma(a)-logGamma(b);
   function lower(x) {
