@@ -219,8 +219,8 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
     <h4 id="crowd-heading">How accurate is the crowd?</h4>
     <p>A model passes if more than half of the trial crowd votes yes. Results are for a very large crowd.</p>
     <div data-density-editor>
-     <figure><figcaption>Distribution of voter capability <button type="button" data-reset-density>Reset</button></figcaption>
-      <p id="crowd-density-guide">Drag to draw your own distribution. The share of shaded area in any capability range equals the share of voters in that range.</p>
+     <figure><figcaption>Distribution of alignment evaluation ability <button type="button" data-reset-density>Reset</button></figcaption>
+      <p id="crowd-density-guide">This curve shows how trial voters differ in their ability (η) to judge whether the model meets the alignment standard. Drag to change the curve. The fraction of shaded area in a range gives the fraction of voters with abilities in that range.</p>
       <canvas data-density tabindex="0" aria-describedby="crowd-density-guide" aria-label="Edit the capability density. Use left and right arrows to choose a capability, up and down to change its relative density."></canvas>
       <div class="density-axis"><span>0 · Low</span><span>Evaluation capability (η)</span><span>High · 1</span></div>
      </figure>
