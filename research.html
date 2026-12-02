@@ -124,8 +124,8 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 .research-tldr-details[open] .tldr-see-less { display: inline; }
 .research-tldr-details[open] > .research-tldr { margin-top: 12px; }
 </style>
-<link rel="stylesheet" href="authority/chart.css?v=10">
-<script type="module" src="authority/chart.mjs?v=10"></script>
+
+
 </head>
 <body>
 <div class="max-w-4xl mx-auto px-6 py-12">
@@ -207,80 +207,7 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
   <h2 class="section-heading" id="papers-heading">Papers / Preprints</h2>
   <div class="research-grid">
 
-  <article class="research-item" data-topic="social-economics" id="on-whose-authority">
-   <div class="research-caption authority-caption">
-    <h3>On Whose Authority? The Economics of Scalable Oversight for AI Alignment</h3>
-    <p class="research-topic-label">2026 · Economics of AI <span class="research-tag">AI Alignment</span></p>
-    <p class="research-tldr">When should a developer retain release authority, pay independent reviewers, or let trial users vote?</p>
-    <p class="research-links"><a href="https://drive.google.com/file/d/1iv5Ngtu_LWsXm1a8t5SIGWbZYEIh14uL/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Draft available upon request</a></p>
-   </div>
-   <figure class="research-figure"><video class="research-demo-video" controls playsinline preload="none" width="1280" height="720" poster="authority/cover.jpg" aria-label="On Whose Authority? A short introduction to the three release regimes"><source src="authority/overview.mp4" type="video/mp4"><track kind="captions" src="authority/overview.vtt" label="English" srclang="en"></video></figure>
-   <p class="research-links"><a href="authority/dashboard.html">Explore the interactive dashboard →</a></p>
-   <section class="authority-lab" aria-labelledby="crowd-heading">
-    <h4 id="crowd-heading">How accurate is the crowd?</h4>
-    <p>A model passes if more than half of the trial crowd votes yes. Results are for a very large crowd.</p>
-    <div data-density-editor>
-     <figure><figcaption>Distribution of alignment evaluation ability <button type="button" data-reset-density>Reset</button></figcaption>
-      <p id="crowd-density-guide">This curve shows how trial voters differ in their ability (η) to judge whether the model meets the alignment standard. Drag to change the curve. The fraction of shaded area in a range gives the fraction of voters with abilities in that range.</p>
-      <canvas data-density tabindex="0" aria-describedby="crowd-density-guide" aria-label="Edit the capability density. Use left and right arrows to choose a capability, up and down to change its relative density."></canvas>
-      <div class="density-axis"><span>0 · Low</span><span>Evaluation capability (η)</span><span>High · 1</span></div>
-     </figure>
-    </div>
-    <div data-main-hist></div>
-    <div class="controls crowd-basic">
-<label>Prior alignment probability ρ <output id="out-rho"></output><input name="rho" type="range" min="1" max="99" value="65"></label>
-<label>Random-voter share ε <output id="out-random"></output><input name="random" type="range" min="0" max="100" value="20"></label>
-    </div>
-    <div class="authority-metrics" aria-live="polite"><div><strong data-stat="accuracy"></strong><span>Overall accuracy</span></div><div><strong data-stat="aligned"></strong><span>Aligned model passes</span></div><div><strong data-stat="falsePass"></strong><span>Misaligned model passes</span></div></div>
-    <details class="crowd-presets"><summary>Advanced settings</summary>
-    <div class="controls">
-<label>Capability distribution<select name="shape"><option value="drawn">Draw a continuous distribution</option><option value="beta">Beta distribution</option><option value="matched">Two groups with the same moments</option><option value="two">Two groups</option><option value="even">Even spread</option><option value="center">Concentrated in the middle</option><option value="tails">Concentrated at the ends</option><option value="custom">Custom capability groups</option></select></label>
-<label>Random voters<select name="placement"><option value="bands">Set rates by capability range</option><option value="spread" selected>Across capability ranks</option><option value="high">Highest capability first</option><option value="low">Lowest capability first</option><option value="mix">Choose the two-group split</option></select></label>
-<label>Mean capability E[η] <output id="out-mean"></output><input name="mean" type="range" min="0" max="1" step="0.01" value="0.50"></label>
-<label>Capability variance Var(η) <output id="out-variance"></output><input name="variance" type="range" min="0" max="0.25" step="0.0001" value="0.05"></label>
-<label hidden>Higher-capability share at these moments <output id="out-matchedShare"></output><input name="matchedShare" type="range" min="0" max="100" step="any" value="50"></label>
-<label>Lower capability η <output id="out-lo"></output><input name="lo" type="range" min="1" max="99" value="5"></label>
-<label>Upper capability η <output id="out-hi"></output><input name="hi" type="range" min="1" max="99" value="88"></label>
-<label>Higher-capability share <output id="out-highShare"></output><input name="highShare" type="range" min="0" max="100" value="55"></label>
-<label hidden>Target higher-capability share among random voters <output id="out-mix"></output><input name="mix" type="range" min="0" max="100" value="55"></label>
-    </div>
-    <p data-moment-note></p>
-    <div data-group-editor hidden>
-     <figure class="crowd-editor"><figcaption>Population share</figcaption>
-      <div class="crowd-axes"><div class="crowd-ticks" aria-hidden="true"><span>100%</span><span>50%</span><span>0%</span></div><div data-group-plot aria-label="Editable capability distribution"></div></div>
-      <div class="crowd-xaxis"><span>0</span><span>Capability η</span><span>1</span></div>
-     </figure>
-     <p>Drag a dot sideways to change capability or vertically to change its population share. Click empty space to add a group. Other shares adjust proportionally to total 100%.</p>
-     <div data-group-rows></div><button type="button" data-add-group>Add group</button>
-     <template data-group-template><div class="crowd-group">
-      <label>Capability η<input type="number" data-field="eta" min="0" max="1" step="any"></label>
-      <label>Population share (%)<input type="number" data-field="share" min="0" max="100" step="any"></label>
-      <button type="button" data-remove>Remove</button>
-     </div></template>
-    </div>
-    <fieldset data-band-editor class="crowd-shapes"><legend>Random voters by capability</legend>
-     <p>Set the upper edge of each range and the percentage who click at random within it. Moving the overall share adjusts all ranges together.</p>
-     <div data-bands></div><button type="button" data-split-band>Add capability range</button>
-     <template data-band-template><div class="crowd-group">
-      <label><span data-band-label></span><input type="number" min="0" max="1" step="any" data-edge></label>
-      <label>Random voters (%)<input type="number" min="0" max="100" step="any" data-rate></label>
-      <button type="button" data-merge>Merge</button>
-     </div></template>
-    </fieldset>
-    <details><summary>Example populations</summary>
-    <div class="crowd-actions"><button type="button" data-population="A">Population A · two groups</button><button type="button" data-population="B">Population B · three groups</button></div>
-    </details></details>
-    <details class="crowd-breakdown"><summary>Vote breakdown and calculation</summary>
-    <div data-detail-hist>    <figure><figcaption>Capability distribution · green: sincere · gray: random</figcaption><canvas data-dist role="img" aria-label="Population shares by capability and voting behavior"></canvas></figure>
-</div>
-    <p data-info></p>
-    <p data-density-shares></p>
-    <div><strong data-stat="rejected"></strong><span>Misaligned model rejected</span></div>
-    <figure><figcaption>Share voting pass in each state · strict-majority threshold 50%</figcaption><canvas data-curves role="img" aria-label="Population pass shares among aligned and misaligned candidates as the random-voter share changes. Use the Random-voter share slider to inspect values."></canvas><div class="authority-key"><span style="--tone:#137476">Aligned model <b data-pass-share="passAligned"></b></span><span style="--tone:#955433">Misaligned model <b data-pass-share="passMisaligned"></b></span></div></figure>
-    <details><summary>How the chart is calculated</summary><p>η measures how much uncertainty a private evaluation resolves. Sincere voters choose pass at a private probability of at least 50%. Random voters each flip an independent fair coin. The prior ρ weights correct releases by ρ and correct rejections by 1 − ρ. Evidence is independent conditional on the alignment state. As n grows, a state's pass probability tends to one if its population pass share exceeds 50%, and to zero if it falls below 50%. A pass share exactly at the threshold can require information about how the crowd approaches its limiting composition. When everyone votes by independent fair coin, the probability of a strict majority tends to 50% in either state.</p><p>Two-group results weight each group's conditional Beta vote rates by its sincere population share and add half the random-voter share. Continuous populations integrate the same rates over the chosen capability distribution. For a Beta population with mean μ and variance V, the shape parameters are μκ and (1 − μ)κ, where κ = μ(1 − μ)/V − 1. This distribution describes capabilities across people. The separate calibrated Beta experiment describes assessments given one person’s capability. At zero variance everyone has capability μ; at maximum variance capabilities are 0 and 1. A voter with exactly zero capability votes according to the prior, passing at a tie. Across ranks assigns the same random fraction at each capability rank. Targeted placements draw from the indicated group up to its available share.</p></details>
-    </details>
-   </section>
-  </article>
+
 
   <article class="research-item" data-topic="agents" id="agentspec">
    <figure class="research-figure film-player">
@@ -339,6 +266,14 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
    <p class="research-status"><span>Accepted at MIT CODE 2026 ·</span> <a href="https://drive.google.com/file/d/13oCldIa9qxKr-omXEFvx1ZCfF_pwhfN8/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Draft available upon request</a> <span class="research-link-separator" aria-hidden="true">/</span> <a href="images/research/experimentwiki-mit/slides.html?v=mit-talk-script">Slides</a></p>
    </div>
   </article>
+  <article class="research-item" data-topic="social-economics" id="on-whose-authority">
+   <figure class="research-figure"><a href="authority/dashboard.html" aria-label="Open the On Whose Authority interactive playground"><img src="authority/research-cover.png" style="display:block;width:100%;height:auto" alt="Paper figure showing how crowd accuracy changes as more high-capability voters vote at random"></a></figure>
+   <div class="research-caption"><h3>On Whose Authority? The Economics of Scalable Oversight for AI Alignment</h3>
+   <p class="research-byline"><strong>Leon Leng</strong> (UW), Rowena Gan (SMU), Shi Chen (UW)</p>
+   <p class="research-topic-label">2026 · Economics of AI <span class="research-tag">AI Alignment</span> <span class="research-tag">Scalable Oversight</span></p>
+   <p class="research-tldr"><strong>TL;DR:</strong> Who should decide whether an AI model is safe to release? A firm can evaluate its own model, pay independent experts, or delegate to trial users. Each can be the most profitable choice even when another makes fewer release mistakes.</p>
+   <details class="research-tldr-details"><summary><span class="tldr-see-more">See more</span><span class="tldr-see-less">See less</span></summary><p class="research-tldr">The interactive model compares profit and accuracy after each institution sets its best price. The crowd experiment shows how moving random votes between ability groups changes the chance that an unsafe model passes.</p></details>
+   <p class="research-status"><span>Working paper ·</span> <a href="https://drive.google.com/file/d/1iv5Ngtu_LWsXm1a8t5SIGWbZYEIh14uL/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Draft available upon request</a></p></div></article>
 
   </div>
  </section>
