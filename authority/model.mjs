@@ -45,8 +45,14 @@ export function capabilities(n,shape,low,high,share) {
     return low+(high-low)*q;
   });
 }
-export function randomSet(n,m,placement) {
+export function randomSet(n,m,placement,strong=0,mix=0.5) {
   const flags=new Uint8Array(n);
+  if (placement === 'mix') {
+    const highCount = Math.max(m-(n-strong), Math.min(strong, Math.round(m*mix)));
+    flags.fill(1, 0, m-highCount);
+    flags.fill(1, n-highCount);
+    return flags;
+  }
   for(let j=0;j<m;j++) {
     let i=Math.floor((j+0.5)*n/m);
     if(placement==='high') i=n-1-j;
