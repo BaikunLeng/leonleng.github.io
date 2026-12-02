@@ -34,46 +34,87 @@ export function passRates(e,rho) {
   const k=(1-e)/e, a=rho*k, b=(1-rho)*k;
   return [passTail(a+1,b),passTail(a,b+1)];
 }
-export function capabilities(n,shape,low,high,share) {
-  const strong=Math.round(n*share);
-  return Array.from({length:n},(_,i)=>{
-    const u=(i+0.5)/n;
-    if (shape==='two') return i<n-strong ? low : high;
-    let q=u;
-    if (shape==='center') q=u<0.5 ? Math.sqrt(u/2) : 1-Math.sqrt((1-u)/2);
-    if (shape==='tails') q=Math.sin(Math.PI*u/2)**2;
-    return low+(high-low)*q;
+// Integrate conditional vote probabilities over population ranks. Splitting at
+// every slider breakpoint makes each tail allocation a prefix integral.
+const nodes = [0.09501250983763744, 0.2816035507792589, 0.45801677765722737, 0.6178762444026438, 0.7554044083550031, 0.8656312023878316, 0.9445750230732326, 0.9894009349916499];
+const weights = [0.18945061045506859, 0.1826034150449236, 0.16915651939500262, 0.14959598881657665, 0.12462897125553395, 0.095158511682493, 0.06225352393864761, 0.027152459411754055];
+function quantile(u, shape) {
+  if (shape === 'center') return u < .5 ? Math.sqrt(u/2) : 1-Math.sqrt((1-u)/2);
+  if (shape === 'tails') return Math.sin(Math.PI*u/2)**2;
+  return u;
+}
+function cdf(e,shape,lo,hi) {
+  const z = Math.max(0,Math.min(1,(e-lo)/(hi-lo)));
+  if (shape === 'center') return z < .5 ? 2*z*z : 1-2*(1-z)**2;
+  if (shape === 'tails') return 2*Math.asin(Math.sqrt(z))/Math.PI;
+  return z;
+}
+export function population(shape,lo,hi,strong,rho) {
+  const two = shape === 'two';
+  const prefix = [[0,0]];
+  const rateLo = passRates(lo,rho), rateHi = passRates(hi,rho);
+  if (!two) {
+    for (let i=0;i<100;i++) {
+      // u = sin²(t) smooths the triangular quantile at both endpoints.
+      const a=Math.asin(Math.sqrt(i/100)), b=Math.asin(Math.sqrt((i+1)/100));
+      const delta=[0,0];
+      nodes.forEach((z,j)=>{
+        for (const sign of [-1,1]) {
+          const t=(a+b+sign*z*(b-a))/2, u=Math.sin(t)**2;
+          const prob=passRates(lo+(hi-lo)*quantile(u,shape),rho);
+          const weight=weights[j]*(b-a)/2*Math.sin(2*t);
+          for(let w=0;w<2;w++) delta[w]+=weight*(prob[w]-.5);
+        }
+      });
+      prefix.push(delta.map((v,w)=>v+prefix[i][w]));
+    }
+  }
+  const mean=two ? lo+(hi-lo)*strong : (lo+hi)/2;
+  const unitVariance=two ? strong*(1-strong) : ({even:1/12,center:1/24,tails:1/8})[shape];
+  const ranks=Array.from({length:11},(_,i)=>{
+    if(i===10) return 1;
+    const edge=i/10;
+    if(two) return (lo<edge ? 1-strong : 0)+(hi<edge ? strong : 0);
+    if(lo===hi) return lo<edge ? 1 : 0;
+    return cdf(edge,shape,lo,hi);
   });
+  return {two,strong,rateLo,rateHi,prefix,mean,sd:(hi-lo)*Math.sqrt(unitVariance),ranks,rho};
 }
-export function randomSet(n,m,placement,strong=0,mix=0.5) {
-  const flags=new Uint8Array(n);
-  if (placement === 'mix') {
-    const highCount = Math.max(m-(n-strong), Math.min(strong, Math.round(m*mix)));
-    flags.fill(1, 0, m-highCount);
-    flags.fill(1, n-highCount);
-    return flags;
-  }
-  for(let j=0;j<m;j++) {
-    let i=Math.floor((j+0.5)*n/m);
-    if(placement==='high') i=n-1-j;
-    if(placement==='low') i=j;
-    flags[i]=1;
-  }
-  return flags;
+function randomIntervals(p,eps,placement,mix) {
+  if(placement==='spread') return [[0,1,eps]];
+  if(placement==='low') return [[0,eps,1]];
+  if(placement==='high') return [[1-eps,1,1]];
+  const high=Math.max(eps-(1-p.strong),Math.min(p.strong,eps*mix));
+  return [[0,eps-high,1],[1-high,1,1]];
 }
-function majority(rates,flags,state) {
-  const n=rates.length, pmf=new Float64Array(n+1);
-  pmf[0]=1;
-  for(let i=0;i<n;i++){
-    const p=flags[i] ? 0.5 : rates[i][state];
-    for(let j=i+1;j>0;j--) pmf[j]=pmf[j]*(1-p)+pmf[j-1]*p;
-    pmf[0]*=1-p;
-  }
-  let result=0;
-  for(let j=Math.floor(n/2)+1;j<=n;j++) result+=pmf[j];
-  return Math.min(1,Math.max(0,result));
+function randomMass(intervals,a,b) {
+  return intervals.reduce((mass,[left,right,fraction])=>
+    mass+fraction*Math.max(0,Math.min(right,b)-Math.max(left,a)),0);
 }
-export function outcomes(rates,flags,rho) {
-  const aligned=majority(rates,flags,0), falsePass=majority(rates,flags,1);
-  return {accuracy:rho*aligned+(1-rho)*(1-falsePass),aligned,rejected:1-falsePass,falsePass};
+export function outcomes(p,share,placement,mix) {
+  const eps=share/100, intervals=randomIntervals(p,eps,placement,mix);
+  const highRandom=randomMass(intervals,1-p.strong,1);
+  const margins=[0,1].map(w=>{
+    if(p.two) {
+      return (p.strong-highRandom)*(p.rateHi[w]-.5)
+        +(1-p.strong-eps+highRandom)*(p.rateLo[w]-.5);
+    }
+    const total=p.prefix[100][w];
+    if(placement==='spread') return (1-eps)*total;
+    if(placement==='high') return p.prefix[100-share][w];
+    return total-p.prefix[share][w];
+  });
+  // For an exact critical share the limiting composition alone need not
+  // identify passage. All fair clicks is a separate exact binomial limit.
+  const [aligned,falsePass]=margins.map(m=>share===100 ? .5 : Math.abs(m)<=1e-12 ? null : Number(m>0));
+  const rejected=falsePass===null ? null : 1-falsePass;
+  const accuracy=aligned===null || rejected===null ? null : p.rho*aligned+(1-p.rho)*rejected;
+  return {aligned,falsePass,rejected,accuracy,
+    passAligned:.5+margins[0],passMisaligned:.5+margins[1],highRandom,intervals};
+}
+export function histogram(p,intervals) {
+  return p.ranks.slice(1).map((b,i)=>{
+    const a=p.ranks[i], random=randomMass(intervals,a,b);
+    return {sincere:Math.max(0,b-a-random),random};
+  });
 }

@@ -5,7 +5,7 @@
 .authority-lab p{margin:0 0 10px;font-size:12px;color:#536263}
 .authority-lab .controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 16px}
 .authority-lab label{display:block;font-size:12px;font-weight:550}
-.authority-lab select,.authority-lab input[type=number]{width:100%;margin-top:4px;border:1px solid #c8d3cf;border-radius:4px;background:white;padding:5px;font:inherit}
+.authority-lab select{width:100%;margin-top:4px;border:1px solid #c8d3cf;border-radius:4px;background:white;padding:5px;font:inherit}
 .authority-lab input{width:100%;accent-color:#147775;margin:4px 0;cursor:pointer}
 .authority-lab output{float:right;color:#156a6b;font-variant-numeric:tabular-nums}
 .authority-lab figure{margin:10px 0}
@@ -26,6 +26,3 @@
 @media(max-width:460px){
   .authority-lab .controls label:has(select){grid-column:1/-1}
 }
-
-.authority-lab input[type=number]{box-sizing:border-box;cursor:text;color:inherit}
-.authority-lab #crowd-size-note{margin-top:6px}
