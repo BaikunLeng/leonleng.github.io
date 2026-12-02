@@ -120,7 +120,7 @@ lab.querySelector('[data-add-group]').addEventListener('click', () => {
 });
 lab.querySelectorAll('[data-population]').forEach(button => button.addEventListener('click', () => {
   groups = makeGroups(button.dataset.population);
-  lab.querySelector('[name=shape][value=custom]').checked = true;
+  get('shape').value='custom';
   renderGroups(true);
   update();
 }));
@@ -259,14 +259,6 @@ bandRows.addEventListener('click',event=>{
   bandEdges.splice(i,1);bandRates.splice(i,1);
   renderBands();update();
 });
-lab.querySelector('[data-edit-moments]').addEventListener('click',()=>{
-  get('mean').value=pop.mean;
-  get('variance').max=value('mean')*(1-value('mean'));
-  get('variance').value=pop.sd**2;
-  lab.querySelector('[name=shape][value=beta]').checked=true;
-  lab.querySelector('.crowd-presets').open=true;
-  update();get('mean').focus();
-});
 renderBands();
 function update(event){
   if(value('lo')>value('hi')){
@@ -274,9 +266,12 @@ function update(event){
     else get('lo').value=get('hi').value;
   }
   const rho=value('rho')/100;
-  const shape=lab.querySelector('[name=shape]:checked').value;
+  const shape=get('shape').value;
   const drawn=shape==='drawn', custom=shape==='custom';
   lab.querySelector('[data-density-editor]').hidden=!drawn;
+  lab.querySelector('[data-density-shares]').hidden=!drawn;
+  const histHost=lab.querySelector(drawn ? '[data-detail-hist]' : '[data-main-hist]');
+  if(dist.closest('figure').parentElement!==histHost) histHost.append(dist.closest('figure'));
   lab.querySelector('[data-group-editor]').hidden=!custom;
   const moments=shape==='beta' || shape==='matched';
   const mean=value('mean'), maxVariance=Number((mean*(1-mean)).toFixed(4));
@@ -357,5 +352,6 @@ function selectPoint(e){
 curves.addEventListener('pointerdown',selectPoint);
 curves.addEventListener('pointermove',e=>{if(e.buttons===1)selectPoint(e)});
 lab.addEventListener('input',update);
+lab.querySelector('.crowd-breakdown').addEventListener('toggle',()=>update());
 new ResizeObserver(()=>update()).observe(lab);
 update();

@@ -124,8 +124,8 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 .research-tldr-details[open] .tldr-see-less { display: inline; }
 .research-tldr-details[open] > .research-tldr { margin-top: 12px; }
 </style>
-<link rel="stylesheet" href="authority/chart.css?v=9">
-<script type="module" src="authority/chart.mjs?v=9"></script>
+<link rel="stylesheet" href="authority/chart.css?v=10">
+<script type="module" src="authority/chart.mjs?v=10"></script>
 </head>
 <body>
 <div class="max-w-4xl mx-auto px-6 py-12">
@@ -217,15 +217,31 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
    <figure class="research-figure"><video class="research-demo-video" controls playsinline preload="none" width="1280" height="720" poster="authority/cover.jpg" aria-label="On Whose Authority? A short introduction to the three release regimes"><source src="authority/overview.mp4" type="video/mp4"><track kind="captions" src="authority/overview.vtt" label="English" srclang="en"></video></figure>
    <section class="authority-lab" aria-labelledby="crowd-heading">
     <h4 id="crowd-heading">How accurate is the crowd?</h4>
-    <p>Edit the distribution of capability in an infinite population of trial voters.</p>
+    <p>A model passes if more than half of the trial crowd votes yes. Results are for a very large crowd.</p>
     <div data-density-editor>
-     <figure><figcaption>Population density by capability</figcaption><canvas data-density tabindex="0" aria-label="Edit the capability density. Use left and right arrows to choose a capability, up and down to change its relative density."></canvas>
+     <figure><figcaption>Draw where more voters belong <button type="button" data-reset-density>Reset</button></figcaption><canvas data-density tabindex="0" aria-label="Edit the capability density. Use left and right arrows to choose a capability, up and down to change its relative density."></canvas>
       <div class="density-axis"><span>0 · Low capability</span><span>η</span><span>High capability · 1</span></div>
      </figure>
-     <p>Draw across the chart. A higher curve puts more voters in that capability range.</p>
-     <p data-density-shares></p>
-     <button type="button" data-reset-density>Reset curve</button> <button type="button" data-edit-moments>Adjust mean and variance (Beta)</button>
     </div>
+    <div data-main-hist></div>
+    <div class="controls crowd-basic">
+<label>Prior alignment probability ρ <output id="out-rho"></output><input name="rho" type="range" min="1" max="99" value="65"></label>
+<label>Random-voter share ε <output id="out-random"></output><input name="random" type="range" min="0" max="100" value="20"></label>
+    </div>
+    <div class="authority-metrics" aria-live="polite"><div><strong data-stat="accuracy"></strong><span>Overall accuracy</span></div><div><strong data-stat="aligned"></strong><span>Aligned model passes</span></div><div><strong data-stat="falsePass"></strong><span>Misaligned model passes</span></div></div>
+    <details class="crowd-presets"><summary>Advanced settings</summary>
+    <div class="controls">
+<label>Capability distribution<select name="shape"><option value="drawn">Draw a continuous distribution</option><option value="beta">Beta distribution</option><option value="matched">Two groups with the same moments</option><option value="two">Two groups</option><option value="even">Even spread</option><option value="center">Concentrated in the middle</option><option value="tails">Concentrated at the ends</option><option value="custom">Custom capability groups</option></select></label>
+<label>Random voters<select name="placement"><option value="bands">Set rates by capability range</option><option value="spread" selected>Across capability ranks</option><option value="high">Highest capability first</option><option value="low">Lowest capability first</option><option value="mix">Choose the two-group split</option></select></label>
+<label>Mean capability E[η] <output id="out-mean"></output><input name="mean" type="range" min="0" max="1" step="0.01" value="0.50"></label>
+<label>Capability variance Var(η) <output id="out-variance"></output><input name="variance" type="range" min="0" max="0.25" step="0.0001" value="0.05"></label>
+<label hidden>Higher-capability share at these moments <output id="out-matchedShare"></output><input name="matchedShare" type="range" min="0" max="100" step="any" value="50"></label>
+<label>Lower capability η <output id="out-lo"></output><input name="lo" type="range" min="1" max="99" value="5"></label>
+<label>Upper capability η <output id="out-hi"></output><input name="hi" type="range" min="1" max="99" value="88"></label>
+<label>Higher-capability share <output id="out-highShare"></output><input name="highShare" type="range" min="0" max="100" value="55"></label>
+<label hidden>Target higher-capability share among random voters <output id="out-mix"></output><input name="mix" type="range" min="0" max="100" value="55"></label>
+    </div>
+    <p data-moment-note></p>
     <div data-group-editor hidden>
      <figure class="crowd-editor"><figcaption>Population share</figcaption>
       <div class="crowd-axes"><div class="crowd-ticks" aria-hidden="true"><span>100%</span><span>50%</span><span>0%</span></div><div data-group-plot aria-label="Editable capability distribution"></div></div>
@@ -239,33 +255,6 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
       <button type="button" data-remove>Remove</button>
      </div></template>
     </div>
-    <details class="crowd-presets"><summary>Distribution presets and mean/variance controls</summary>
-    <div class="crowd-actions"><button type="button" data-population="A">Population A · two groups</button><button type="button" data-population="B">Population B · three groups</button></div>
-    <fieldset class="crowd-shapes"><legend>Capability distribution</legend>
-     <div class="crowd-shape-options">
-      <label><input type="radio" name="shape" value="drawn" checked><span>Draw a continuous distribution</span></label>
-      <label><input type="radio" name="shape" value="beta"><span>Beta distribution</span></label>
-      <label><input type="radio" name="shape" value="matched"><span>Two groups with the same moments</span></label>
-      <label><input type="radio" name="shape" value="two"><span>Two groups</span></label>
-      <label><input type="radio" name="shape" value="even"><span>Even spread</span></label>
-      <label><input type="radio" name="shape" value="center"><span>Concentrated in the middle</span></label>
-      <label><input type="radio" name="shape" value="tails"><span>Concentrated at the ends</span></label>
-      <label><input type="radio" name="shape" value="custom"><span>Custom capability groups</span></label>
-     </div>
-    </fieldset>
-    </details>
-    <div class="controls">
-     <label>Who clicks at random?<select name="placement"><option value="bands" selected>Set rates by capability range</option><option value="spread">Across capability ranks</option><option value="high">Highest capability first</option><option value="low">Lowest capability first</option><option value="mix">Choose the two-group split</option></select></label>
-<label>Mean capability E[η] <output id="out-mean"></output><input name="mean" type="range" min="0" max="1" step="0.01" value="0.50"></label>
-<label>Capability variance Var(η) <output id="out-variance"></output><input name="variance" type="range" min="0" max="0.25" step="0.0001" value="0.05"></label>
-<label hidden>Higher-capability share at these moments <output id="out-matchedShare"></output><input name="matchedShare" type="range" min="0" max="100" step="any" value="50"></label>
-<label>Prior alignment probability ρ <output id="out-rho"></output><input name="rho" type="range" min="1" max="99" value="65"></label>
-<label>Lower capability η <output id="out-lo"></output><input name="lo" type="range" min="1" max="99" value="5"></label>
-<label>Upper capability η <output id="out-hi"></output><input name="hi" type="range" min="1" max="99" value="88"></label>
-<label>Higher-capability share <output id="out-highShare"></output><input name="highShare" type="range" min="0" max="100" value="55"></label>
-<label>Random-voter share ε <output id="out-random"></output><input name="random" type="range" min="0" max="100" value="20"></label>
-<label hidden>Target higher-capability share among random voters <output id="out-mix"></output><input name="mix" type="range" min="0" max="100" value="55"></label>
-    </div>
     <fieldset data-band-editor class="crowd-shapes"><legend>Random voters by capability</legend>
      <p>Set the upper edge of each range and the percentage who click at random within it. Moving the overall share adjusts all ranges together.</p>
      <div data-bands></div><button type="button" data-split-band>Add capability range</button>
@@ -275,12 +264,18 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
       <button type="button" data-merge>Merge</button>
      </div></template>
     </fieldset>
-    <p data-moment-note></p>
-    <figure><figcaption>Capability distribution · green: sincere · gray: random</figcaption><canvas data-dist role="img" aria-label="Population shares by capability and voting behavior"></canvas></figure>
+    <details><summary>Example populations</summary>
+    <div class="crowd-actions"><button type="button" data-population="A">Population A · two groups</button><button type="button" data-population="B">Population B · three groups</button></div>
+    </details></details>
+    <details class="crowd-breakdown"><summary>Vote breakdown and calculation</summary>
+    <div data-detail-hist>    <figure><figcaption>Capability distribution · green: sincere · gray: random</figcaption><canvas data-dist role="img" aria-label="Population shares by capability and voting behavior"></canvas></figure>
+</div>
     <p data-info></p>
-    <div class="authority-metrics" aria-live="polite"><div><strong data-stat="accuracy"></strong><span>Overall accuracy</span></div><div><strong data-stat="aligned"></strong><span>Aligned model passes</span></div><div><strong data-stat="rejected"></strong><span>Misaligned model rejected</span></div><div><strong data-stat="falsePass"></strong><span>Misaligned model passes</span></div></div>
+    <p data-density-shares></p>
+    <div><strong data-stat="rejected"></strong><span>Misaligned model rejected</span></div>
     <figure><figcaption>Share voting pass in each state · strict-majority threshold 50%</figcaption><canvas data-curves role="img" aria-label="Population pass shares among aligned and misaligned candidates as the random-voter share changes. Use the Random-voter share slider to inspect values."></canvas><div class="authority-key"><span style="--tone:#137476">Aligned model <b data-pass-share="passAligned"></b></span><span style="--tone:#955433">Misaligned model <b data-pass-share="passMisaligned"></b></span></div></figure>
     <details><summary>How the chart is calculated</summary><p>η measures how much uncertainty a private evaluation resolves. Sincere voters choose pass at a private probability of at least 50%. Random voters each flip an independent fair coin. The prior ρ weights correct releases by ρ and correct rejections by 1 − ρ. Evidence is independent conditional on the alignment state. As n grows, a state's pass probability tends to one if its population pass share exceeds 50%, and to zero if it falls below 50%. A pass share exactly at the threshold can require information about how the crowd approaches its limiting composition. When everyone votes by independent fair coin, the probability of a strict majority tends to 50% in either state.</p><p>Two-group results weight each group's conditional Beta vote rates by its sincere population share and add half the random-voter share. Continuous populations integrate the same rates over the chosen capability distribution. For a Beta population with mean μ and variance V, the shape parameters are μκ and (1 − μ)κ, where κ = μ(1 − μ)/V − 1. This distribution describes capabilities across people. The separate calibrated Beta experiment describes assessments given one person’s capability. At zero variance everyone has capability μ; at maximum variance capabilities are 0 and 1. A voter with exactly zero capability votes according to the prior, passing at a tie. Across ranks assigns the same random fraction at each capability rank. Targeted placements draw from the indicated group up to its available share.</p></details>
+    </details>
    </section>
   </article>
 
