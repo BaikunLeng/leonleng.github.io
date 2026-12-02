@@ -12,7 +12,7 @@ const cards=specs.map(([title,description,axis,labels])=>{
  card.querySelector('h2').textContent=title;card.querySelector('p').textContent=description;
  card.querySelector('svg').setAttribute('aria-label',title);card.querySelector('span').textContent=axis;
  const legend=document.createElement('small');legend.style.display='flex';legend.style.gap='12px';
- labels.forEach((name,j)=>{const item=document.createElement('span');item.style.color=['#137476','#a65332'][j];item.textContent='━ '+name;legend.append(item)});
+ labels.forEach((name,j)=>{const item=document.createElement('span');item.style.color=['#536947','#a34c31'][j];item.textContent='━ '+name;legend.append(item)});
  card.querySelector('svg').after(legend);
  plots.append(card);return {card,labels,axis};
 });
@@ -20,15 +20,15 @@ function render({card,labels,axis},data,index){
  const svg=card.querySelector('svg'),slider=card.querySelector('input'),output=card.querySelector('output');
  const n=data.length,x=i=>34+416*i/(n-1),y=v=>128-116*v;
  let markup='';
- for(const v of [0,.5,1])markup+='<path stroke="#c7d5d1" stroke-dasharray="3 3" d="M34 '+y(v)+'h416"/><text x="30" y="'+(y(v)+4)+'" text-anchor="end" font-size="10">'+100*v+'%</text>';
+ for(const v of [0,.5,1])markup+='<path stroke="#dedbd2" stroke-dasharray="3 3" d="M34 '+y(v)+'h416"/><text x="30" y="'+(y(v)+4)+'" text-anchor="end" font-size="10">'+100*v+'%</text>';
  labels.forEach((label,j)=>{
  if(index===1){
-   data.forEach((row,i)=>{const bar=416/n/2;markup+='<rect x="'+(34+i*2*bar+j*bar)+'" y="'+y(row[j])+'" width="'+(bar-1)+'" height="'+(128-y(row[j]))+'" fill="'+['#137476','#a65332'][j]+'"/>'});
+   data.forEach((row,i)=>{const bar=416/n/2;markup+='<rect x="'+(34+i*2*bar+j*bar)+'" y="'+y(row[j])+'" width="'+(bar-1)+'" height="'+(128-y(row[j]))+'" fill="'+['#536947','#a34c31'][j]+'"/>'});
    return;
   }
   let d='',pen=false;
  data.forEach((row,i)=>{if(row[j]===null){pen=false;return}d+=pen && index===3 ? ' H'+x(i)+' V'+y(row[j]) : (pen?' L':' M')+x(i)+' '+y(row[j]);pen=true});
- markup+='<path d="'+d+'" stroke="'+['#137476','#a65332'][j]+'" stroke-width="2.7" fill="none"/>';
+ markup+='<path d="'+d+'" stroke="'+['#536947','#a34c31'][j]+'" stroke-width="2.7" fill="none"/>';
  });
  const bin=index===1;
  markup+='<text x="34" y="149" font-size="11">'+(index<2?'0':'0%')+'</text><text x="450" y="149" text-anchor="end" font-size="11">'+(index<2?'1':'100%')+'</text>';

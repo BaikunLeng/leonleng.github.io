@@ -1,4 +1,3 @@
-const figure=document.querySelector('#release-paths'), button=figure.querySelector('[data-motion]'), media=matchMedia('(prefers-reduced-motion: reduce)');
-let playing=!media.matches;
-function render(){for(const svg of figure.querySelectorAll('.regime-example svg')){if(playing)svg.unpauseAnimations();else svg.pauseAnimations()}button.textContent=playing?'Pause':'Play';button.setAttribute('aria-label',playing?'Pause release animation':'Play release animation')}
-button.onclick=()=>{playing=!playing;render()};media.onchange=()=>{playing=!media.matches;render()};render();
+const media=matchMedia('(prefers-reduced-motion: reduce)');
+function render(){for(const svg of document.querySelectorAll('#release-paths .regime-example svg')){if(media.matches)svg.pauseAnimations();else svg.unpauseAnimations()}}
+media.addEventListener('change',render);render();

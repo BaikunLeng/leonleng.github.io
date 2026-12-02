@@ -1,10 +1,11 @@
+const labStyle=getComputedStyle(document.documentElement);const labColor=(key,fallback)=>labStyle.getPropertyValue('--lab-'+key).trim()||fallback;
 import {population,drawnLaw,groupPopulation,momentPopulation,shareBounds,outcomes,histogram,capabilityBands,totalClickRate,scaleClickRates,bandOutcomes} from './model.mjs?v=9';
 const lab=document.querySelector('.authority-lab');
 const get=name=>lab.querySelector('[name="'+name+'"]');
 const value=name=>Number(get(name).value);
 const percent=x=>(100*x).toFixed(1)+'%';
 const curves=lab.querySelector('[data-curves]'), dist=lab.querySelector('[data-dist]');
-const colors=['#137476','#955433'], keys=['passAligned','passMisaligned'];
+const colors=[labColor('sage','#137476'),labColor('clay','#955433')], keys=['passAligned','passMisaligned'];
 let results=[], pop, signature='', curveSignature='';
 const examples = {
   A: [[.3, 500], [.7, 500]],
@@ -140,7 +141,7 @@ function drawDensity() {
   const frame = setup(density);
   if (!frame) return;
   const {ctx, w, h} = frame;
-  ctx.strokeStyle = '#dbe5e2';
+  ctx.strokeStyle = labColor('line','#dbe5e2');
   for (const level of [.25,.5,.75]) {
     ctx.beginPath();ctx.moveTo(0,level*h);ctx.lineTo(w,level*h);ctx.stroke();
   }
@@ -149,11 +150,11 @@ function drawDensity() {
     const x = w*i/100, y = (1-v)*h;
     if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
   });
-  ctx.strokeStyle='#147775';ctx.lineWidth=2.5;ctx.stroke();
+  ctx.strokeStyle=labColor('accent','#147775');ctx.lineWidth=2.5;ctx.stroke();
   ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.closePath();
-  ctx.fillStyle='rgba(20,119,117,.16)';ctx.fill();
+  ctx.fillStyle=labColor('fill','rgba(20,119,117,.16)');ctx.fill();
   if (document.activeElement===density) {
-    ctx.fillStyle='#175a59';ctx.beginPath();ctx.arc(cursor*w/100,(1-heights[cursor])*h,4,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=labColor('accent','#175a59');ctx.beginPath();ctx.arc(cursor*w/100,(1-heights[cursor])*h,4,0,Math.PI*2);ctx.fill();
   }
 }
 function editCurve(index, height) {
@@ -194,10 +195,10 @@ function drawDist(bins){
   const width=(w-24)/10, base=h-18;
   bins.forEach((bin,i)=>{
     const a=(base-4)*bin.sincere/peak,b=(base-4)*bin.random/peak;
-    ctx.fillStyle='#42756f';ctx.fillRect(12+i*width,base-a,width-2,a);
-    ctx.fillStyle='#c9c6b9';ctx.fillRect(12+i*width,base-a-b,width-2,b);
+    ctx.fillStyle=labColor('sage','#42756f');ctx.fillRect(12+i*width,base-a,width-2,a);
+    ctx.fillStyle=labColor('stone','#c9c6b9');ctx.fillRect(12+i*width,base-a-b,width-2,b);
   });
-  ctx.fillStyle='#526264';ctx.textAlign='center';
+  ctx.fillStyle=labColor('muted','#526264');ctx.textAlign='center';
   [0,0.5,1].forEach(t=>ctx.fillText(t===0.5?'η = 0.5':t,12+(w-24)*t,h-3));
 }
 function drawCurves(share,current){
@@ -206,8 +207,8 @@ function drawCurves(share,current){
   const n=results.length-1,x=j=>left+(right-left)*j/n,y=p=>bottom-(bottom-top)*p;
   ctx.textAlign='right';
   [0,.25,.5,.75,1].forEach(p=>{
-    ctx.strokeStyle=p===.5 ? '#7b8784' : '#e0e7e4';ctx.beginPath();ctx.moveTo(left,y(p));ctx.lineTo(right,y(p));ctx.stroke();
-    ctx.fillStyle='#536263';ctx.fillText(Math.round(100*p)+'%',left-4,y(p)+3);
+    ctx.strokeStyle=p===.5 ? labColor('muted','#7b8784') : labColor('line','#e0e7e4');ctx.beginPath();ctx.moveTo(left,y(p));ctx.lineTo(right,y(p));ctx.stroke();
+    ctx.fillStyle=labColor('muted','#536263');ctx.fillText(Math.round(100*p)+'%',left-4,y(p)+3);
   });
   ctx.textAlign='center';
   [0,25,50,75,100].forEach(p=>ctx.fillText(p+'%',x(n*p/100),h-3));
@@ -216,7 +217,7 @@ function drawCurves(share,current){
     results.forEach((r,j)=>j ? ctx.lineTo(x(j),y(r[key])) : ctx.moveTo(x(j),y(r[key])));
     ctx.stroke();
   });
-  ctx.setLineDash([]);ctx.strokeStyle='#758383';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x(share),top);ctx.lineTo(x(share),bottom);ctx.stroke();
+  ctx.setLineDash([]);ctx.strokeStyle=labColor('muted','#758383');ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x(share),top);ctx.lineTo(x(share),bottom);ctx.stroke();
   keys.forEach((key,k)=>{ctx.fillStyle=colors[k];ctx.beginPath();ctx.arc(x(share),y(current[key]),3,0,2*Math.PI);ctx.fill()});
 }
 let bandEdges=[.5,1], bandRates=[.2,.2], bands=[], bandSignature='';

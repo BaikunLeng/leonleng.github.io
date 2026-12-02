@@ -1,11 +1,11 @@
-:root{--ink:#172f30;--muted:#536361;--line:#d1d8ce;--paper:#f8f7f2;--serif:"Baskerville","Iowan Old Style",Georgia,serif}
+:root{--ink:#262520;--muted:#635f55;--line:#dedbd2;--paper:#faf9f5;--serif:"Baskerville","Iowan Old Style",Georgia,serif}
 body{background:var(--paper);color:var(--ink)}
 main{max-width:1330px;padding:20px clamp(18px,4vw,58px) 65px}
 .mast,nav{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:0 0 13px}
-.mast a,nav a,.comparison>a{text-decoration:none;color:#245c56;font-weight:600}.mast a:hover,nav a:hover,.comparison>a:hover{text-decoration:underline}
+.mast a,nav a,.comparison>a{text-decoration:none;color:#9c482d;font-weight:600}.mast a:hover,nav a:hover,.comparison>a:hover{text-decoration:underline}
 .opening{padding:clamp(26px,4vw,58px) 0}
 .opening h1{font:normal clamp(54px,6.8vw,104px)/.94 var(--serif);letter-spacing:-.055em;margin:0}
-.opening h1 em{color:#256960;font-weight:400}
+.opening h1 em{color:#9c482d;font-weight:400}
 .opening .paper-title{font:normal clamp(23px,2.6vw,38px)/1.22 var(--serif);letter-spacing:-.015em;color:var(--ink);margin:12px 0 0}
 .institutions h2{font:normal 25px/1.15 var(--serif);margin:0 0 10px}
 .institutions p{color:var(--muted);font-size:14px;line-height:1.52}
@@ -19,13 +19,13 @@ article{grid-template-columns:minmax(310px,.92fr) minmax(0,2fr);gap:18px;align-i
 .plot h2,.authority-lab h4{font:normal 23px/1.16 var(--serif);color:var(--ink)}
 .plot label{font-size:13px}.plot svg{margin:12px 0 4px}
 .comparison{margin:28px 0 0;padding:clamp(18px,2.6vw,36px)}
-.comparison h2{font-size:32px}.comparison #market{padding:12px 0;gap:12px}.comparison #compare-status{padding:10px;background:#edf3ec}
+.comparison h2{font-size:32px}.comparison #market{padding:12px 0;gap:12px}.comparison #compare-status{padding:10px;background:#f4efe6}
 @media(min-width:781px) and (max-width:1060px){#plots{grid-template-columns:1fr}}
 @media(max-width:780px){.institutions{grid-template-columns:1fr;gap:13px}.institutions>div+div{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:12px}.institutions h2{margin-bottom:4px}article,#plots{grid-template-columns:1fr}nav{gap:8px 16px}.panel-vector{grid-column:1/-1}}
 
 .research-overview{border-top:1px solid var(--line);padding:6px 0 20px}
 .research-overview section{display:grid;grid-template-columns:minmax(145px,1fr) minmax(0,3fr);gap:30px;padding:18px 0 4px}
-.research-overview h2{margin:0;font:normal clamp(23px,2.2vw,32px)/1.18 var(--serif);color:#245c56}
+.research-overview h2{margin:0;font:normal clamp(23px,2.2vw,32px)/1.18 var(--serif);color:#9c482d}
 .research-overview p{max-width:80ch;margin:0 0 10px;line-height:1.62}
 @media(max-width:780px){.research-overview section{grid-template-columns:1fr;gap:7px}}
 
@@ -33,7 +33,6 @@ article{grid-template-columns:minmax(310px,.92fr) minmax(0,2fr);gap:18px;align-i
 .release-paths{max-width:80ch;margin:22px 0 8px;background:transparent}
 .release-paths figcaption{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .release-paths figcaption strong{font:normal 22px var(--serif)}
-.release-paths button{border:0;background:none;color:#245c56;text-decoration:underline;cursor:pointer;padding:6px}
 .flow-row{display:grid;grid-template-columns:28% 72%;align-items:center;padding:8px 0;color:var(--tone)}
 .flow-row h4{margin:0;font:normal 17px/1.2 var(--serif)}.flow-row small{font:600 11px system-ui;display:inline-block;margin-right:3px}
 
@@ -41,5 +40,9 @@ article{grid-template-columns:minmax(310px,.92fr) minmax(0,2fr);gap:18px;align-i
 .regime-example p{font-size:13px;line-height:1.45;color:var(--muted);margin:3px 0 0}
 .flow-row{gap:12px;grid-template-columns:minmax(0,26fr) minmax(0,74fr);padding:11px 0}
 .flow-row+.flow-row{border-top:1px solid var(--line)}
-.example-note{color:var(--muted);font-size:12px}
 @media(max-width:630px){.flow-row{grid-template-columns:1fr;gap:5px}}
+
+:root{--lab-paper:#faf9f5;--lab-surface:#fffefb;--lab-wash:#f4efe6;--lab-line:#dedbd2;--lab-ink:#262520;--lab-muted:#635f55;--lab-accent:#9c482d;--lab-sage:#536947;--lab-clay:#a34c31;--lab-slate:#525d76;--lab-stone:#b4ac9f;}
+.plot,.authority-lab{background:var(--lab-surface)}
+
+:root{--lab-fill:rgba(163,76,49,.16)}
