@@ -124,8 +124,8 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 .research-tldr-details[open] .tldr-see-less { display: inline; }
 .research-tldr-details[open] > .research-tldr { margin-top: 12px; }
 </style>
-<link rel="stylesheet" href="authority/chart.css?v=6">
-<script type="module" src="authority/chart.mjs?v=6"></script>
+<link rel="stylesheet" href="authority/chart.css?v=7">
+<script type="module" src="authority/chart.mjs?v=7"></script>
 </head>
 <body>
 <div class="max-w-4xl mx-auto px-6 py-12">
@@ -217,19 +217,34 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
    <figure class="research-figure"><video class="research-demo-video" controls playsinline preload="none" width="1280" height="720" poster="authority/cover.jpg" aria-label="On Whose Authority? A short introduction to the three release regimes"><source src="authority/overview.mp4" type="video/mp4"><track kind="captions" src="authority/overview.vtt" label="English" srclang="en"></video></figure>
    <section class="authority-lab" aria-labelledby="crowd-heading">
     <h4 id="crowd-heading">How accurate is the crowd?</h4>
-    <p>Large-crowd limit (n → ∞). Compare two populations with mean 0.50 and variance 0.04, or edit the groups yourself.</p>
+    <p>Edit the distribution of capability in an infinite population of trial voters.</p>
+    <div data-group-editor>
+     <figure class="crowd-editor"><figcaption>Population share</figcaption>
+      <div class="crowd-axes"><div class="crowd-ticks" aria-hidden="true"><span>100%</span><span>50%</span><span>0%</span></div><div data-group-plot aria-label="Editable capability distribution"></div></div>
+      <div class="crowd-xaxis"><span>0</span><span>Capability η</span><span>1</span></div>
+     </figure>
+     <p>Drag a dot sideways to change capability or vertically to change its population share. Click empty space to add a group. Other shares adjust proportionally to total 100%.</p>
+     <div data-group-rows></div><button type="button" data-add-group>Add group</button>
+     <template data-group-template><div class="crowd-group">
+      <label>Capability η<input type="number" data-field="eta" min="0" max="1" step="any"></label>
+      <label>Population share (%)<input type="number" data-field="share" min="0" max="100" step="any"></label>
+      <button type="button" data-remove>Remove</button>
+     </div></template>
+    </div>
+    <details class="crowd-presets"><summary>Distribution presets and mean/variance controls</summary>
     <div class="crowd-actions"><button type="button" data-population="A">Population A · two groups</button><button type="button" data-population="B">Population B · three groups</button></div>
     <fieldset class="crowd-shapes"><legend>Capability distribution</legend>
      <div class="crowd-shape-options">
-      <label><input type="radio" name="shape" value="beta" checked><span>Beta distribution</span></label>
+      <label><input type="radio" name="shape" value="beta"><span>Beta distribution</span></label>
       <label><input type="radio" name="shape" value="matched"><span>Two groups with the same moments</span></label>
       <label><input type="radio" name="shape" value="two"><span>Two groups</span></label>
       <label><input type="radio" name="shape" value="even"><span>Even spread</span></label>
       <label><input type="radio" name="shape" value="center"><span>Concentrated in the middle</span></label>
       <label><input type="radio" name="shape" value="tails"><span>Concentrated at the ends</span></label>
-      <label><input type="radio" name="shape" value="custom"><span>Custom capability groups</span></label>
+      <label><input type="radio" name="shape" value="custom" checked><span>Custom capability groups</span></label>
      </div>
     </fieldset>
+    </details>
     <div class="controls">
      <label>Who clicks at random?<select name="placement"><option value="spread">Across capability ranks</option><option value="high">Highest capability first</option><option value="low">Lowest capability first</option><option value="mix">Choose the two-group split</option></select></label>
 <label>Mean capability E[η] <output id="out-mean"></output><input name="mean" type="range" min="0" max="1" step="0.01" value="0.50"></label>
@@ -241,15 +256,6 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 <label>Higher-capability share <output id="out-highShare"></output><input name="highShare" type="range" min="0" max="100" value="55"></label>
 <label>Random-voter share ε <output id="out-random"></output><input name="random" type="range" min="0" max="100" value="20"></label>
 <label hidden>Target higher-capability share among random voters <output id="out-mix"></output><input name="mix" type="range" min="0" max="100" value="55"></label>
-    </div>
-    <div data-group-editor hidden>
-     <p>Changing one share redistributes the rest proportionally to keep the total at 100%.</p>
-     <div data-group-rows></div><button type="button" data-add-group>Add group</button>
-     <template data-group-template><div class="crowd-group">
-      <label>Capability η <output></output><input type="range" data-field="eta" min="0" max="1" step="0.01"></label>
-      <label>Population share <output></output><input type="range" data-field="share" min="0" max="100" step="0.1"></label>
-      <button type="button" data-remove>Remove</button>
-     </div></template>
     </div>
     <p data-moment-note></p>
     <figure><figcaption>Capability distribution · green: sincere · gray: random</figcaption><canvas data-dist role="img" aria-label="Population shares by capability and voting behavior"></canvas></figure>

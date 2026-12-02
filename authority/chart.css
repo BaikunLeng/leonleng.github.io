@@ -44,3 +44,15 @@
 .crowd-shape-options span{display:block;padding:6px 9px;border:1px solid #b7ccc6;border-radius:5px;color:#175a59;background:white}
 .crowd-shape-options input:checked+span{color:white;background:#176c6a;border-color:#176c6a}
 .crowd-shape-options input:focus-visible+span{outline:2px solid #176c6a;outline-offset:2px}
+
+.authority-lab .crowd-presets{margin:8px 0 14px}
+.crowd-presets summary{margin-bottom:8px}
+.crowd-axes{display:grid;grid-template-columns:35px 1fr;padding-right:10px}
+.crowd-ticks,.crowd-xaxis{display:flex;justify-content:space-between;color:#526264;font-size:11px}
+.crowd-ticks{flex-direction:column;text-align:right;padding-right:5px}
+.crowd-xaxis{margin:4px 8px 0 35px}
+.authority-lab [data-group-plot]{position:relative;height:150px;margin:7px 0;background:linear-gradient(to bottom,#dbe5e2 1px,transparent 1px) 0 0 / 100% 50%,#f6faf9;border-bottom:1px solid #b4c6c2;touch-action:none;cursor:crosshair}
+.crowd-stem{position:absolute;bottom:0;border-left:2px solid #67948c;pointer-events:none}
+.authority-lab .crowd-dot{position:absolute;transform:translate(-50%,50%);width:23px;height:23px;border:0;padding:0;background:transparent;cursor:grab;touch-action:none}
+.authority-lab .crowd-dot::after{content:"";display:block;width:12px;height:12px;margin:auto;border-radius:100%;background:#117573;border:2px solid white;box-shadow:0 0 0 1px #598a82}
+.crowd-group input[type=number]{box-sizing:border-box;border:1px solid #bfceca;border-radius:4px;padding:5px;background:white;color:#204849;font:inherit;cursor:text}

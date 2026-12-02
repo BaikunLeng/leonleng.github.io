@@ -14,43 +14,97 @@ const makeGroups = key => examples[key].map(([eta, units]) => ({eta, units}));
 let groups = makeGroups('A');
 const rows = lab.querySelector('[data-group-rows]');
 
-// Apportion tenths of a percent by largest remainder to keep shares exact.
+const plot = lab.querySelector('[data-group-plot]');
 function redistribute(others, units) {
+  if (!others.length) return;
   const total = others.reduce((sum, g) => sum + g.units, 0);
-  const shares = others.map(g => {
-    const target = units * (total ? g.units / total : 1 / others.length);
-    g.units = Math.floor(target);
-    return {g, remainder: target - g.units};
-  });
-  const extra = units - others.reduce((sum, g) => sum + g.units, 0);
-  shares.sort((a, b) => b.remainder - a.remainder).slice(0, extra).forEach(({g}) => g.units++);
+  for (const g of others) g.units = total ? units * (g.units / total) : units / others.length;
+}
+function setShare(g, units) {
+  g.units = groups.length === 1 ? 1000 : units;
+  redistribute(groups.filter(other => other !== g), 1000 - g.units);
 }
 function renderGroups(rebuild) {
   if (rebuild) {
     rows.replaceChildren(...groups.map(() => lab.querySelector('[data-group-template]').content.cloneNode(true)));
+    plot.replaceChildren();
+    for (let i = 0; i < groups.length; i++) {
+      const stem = document.createElement('span');
+      stem.className = 'crowd-stem';
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'crowd-dot';
+      dot.dataset.group = i;
+      plot.append(stem, dot);
+    }
   }
   groups.forEach((g, i) => {
     const row = rows.children[i];
+    const dot = plot.children[2*i + 1], stem = dot.previousElementSibling;
+    dot.style.left = stem.style.left = 100 * g.eta + '%';
+    dot.style.bottom = stem.style.height = g.units / 10 + '%';
+    dot.title = 'Group ' + (i + 1) + ' · η ' + g.eta + ' · ' + Number((g.units / 10).toFixed(5)) + '%';
+    dot.setAttribute('aria-label', dot.title + '. Activate to edit.');
     for (const field of ['eta', 'share']) {
       const input = row.querySelector('[data-field="' + field + '"]');
-      input.value = field === 'eta' ? g.eta : g.units / 10;
-      input.setAttribute('aria-label', 'Group ' + (i + 1) + (field === 'eta' ? ' capability' : ' population share'));
-      input.parentElement.querySelector('output').textContent = field === 'eta' ? g.eta.toFixed(2) : (g.units / 10) + '%';
+      input.value = field === 'eta' ? g.eta : Number((g.units / 10).toFixed(9));
+      input.setAttribute('aria-label', 'Group ' + (i + 1) + (field === 'eta' ? ' capability' : ' population share in percent'));
       input.disabled = field === 'share' && groups.length === 1;
     }
     row.querySelector('[data-remove]').disabled = groups.length === 1;
     row.querySelector('[data-remove]').setAttribute('aria-label', 'Remove group ' + (i + 1));
   });
 }
-rows.addEventListener('input', event => {
+rows.addEventListener('change', event => {
   const input = event.target;
   const index = Array.from(rows.children).indexOf(input.closest('.crowd-group'));
-  if (input.dataset.field === 'eta') groups[index].eta = Number(input.value);
-  if (input.dataset.field === 'share') {
-    groups[index].units = Math.round(Number(input.value) * 10);
-    redistribute(groups.filter((g, i) => i !== index), 1000 - groups[index].units);
+  if (!Number.isFinite(input.valueAsNumber) || !input.validity.valid) {
+    renderGroups(false);
+    return;
   }
+  if (input.dataset.field === 'eta') groups[index].eta = input.valueAsNumber;
+  else setShare(groups[index], input.valueAsNumber * 10);
   renderGroups(false);
+  update();
+});
+function plotCoordinates(event) {
+  const box = plot.getBoundingClientRect();
+  const clamp = x => Math.max(0, Math.min(1, x));
+  return {
+    eta: Number(clamp((event.clientX - box.left) / box.width).toFixed(4)),
+    units: 1000 * clamp((box.bottom - event.clientY) / box.height)
+  };
+}
+let drag = null;
+plot.addEventListener('pointerdown', event => {
+  if (event.button !== 0 || drag) return;
+  const dot = event.target.closest('.crowd-dot');
+  let group;
+  if (dot) group = groups[Number(dot.dataset.group)];
+  else {
+    const point = plotCoordinates(event);
+    group = {eta: point.eta, units: 0};
+    groups.push(group);
+    setShare(group, point.units);
+    renderGroups(true);
+    update();
+  }
+  drag = {group, id: event.pointerId, initial: groups.map(g => g.units)};
+  plot.setPointerCapture(event.pointerId);
+});
+plot.addEventListener('pointermove', event => {
+  if (drag?.id !== event.pointerId) return;
+  const point = plotCoordinates(event);
+  groups.forEach((g,i) => g.units = drag.initial[i]);
+  drag.group.eta = point.eta;
+  setShare(drag.group, point.units);
+  renderGroups(false);
+  update();
+});
+plot.addEventListener('lostpointercapture', () => {drag = null});
+plot.addEventListener('click', event => {
+  const dot = event.target.closest('.crowd-dot');
+  if (dot && event.detail === 0) rows.children[Number(dot.dataset.group)].querySelector('input').focus();
 });
 rows.addEventListener('click', event => {
   if (!event.target.closest('[data-remove]') || groups.length < 2) return;
