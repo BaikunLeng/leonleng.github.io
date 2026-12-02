@@ -23,3 +23,9 @@ article{grid-template-columns:minmax(310px,.92fr) minmax(0,2fr);gap:18px;align-i
 .comparison h2{font-size:32px}.comparison #market{padding:12px 0;gap:12px}.comparison #compare-status{padding:10px;background:#edf3ec}
 @media(min-width:781px) and (max-width:1060px){#plots{grid-template-columns:1fr}}
 @media(max-width:780px){.opening{grid-template-columns:1fr;gap:20px}.opening h1 br{display:none}.opening h1 em:before{content:" "}.institutions{grid-template-columns:1fr;gap:13px}.institutions>div+div{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:12px}.institutions h2{margin-bottom:4px}article,#plots{grid-template-columns:1fr}nav{gap:8px 16px}.panel-vector{grid-column:1/-1}}
+
+.research-overview{border-top:1px solid var(--line);padding:6px 0 20px}
+.research-overview section{display:grid;grid-template-columns:minmax(145px,1fr) minmax(0,3fr);gap:30px;padding:18px 0 4px}
+.research-overview h2{margin:0;font:normal clamp(23px,2.2vw,32px)/1.18 var(--serif);color:#245c56}
+.research-overview p{max-width:80ch;margin:0 0 10px;line-height:1.62}
+@media(max-width:780px){.research-overview section{grid-template-columns:1fr;gap:7px}}
