@@ -41,3 +41,7 @@ article{grid-template-columns:minmax(310px,.92fr) minmax(0,2fr);gap:18px;align-i
 .flow-strip>div>svg{display:block;width:32px;height:32px;margin:auto}
 .flow-strip span{font:13px/1.2 system-ui;color:var(--ink)}
 @media(max-width:630px){.flow-row{grid-template-columns:1fr;gap:3px}.flow-strip span{font-size:12px}.flow-row+.flow-row{margin-top:6px}}
+
+.actor-scene{display:block;width:clamp(105px,10vw,145px);height:auto;margin:2px 0 4px}
+.flow-row h4 span{display:block}
+@media(max-width:630px){.flow-row h4{display:flex;gap:10px;align-items:center}.actor-scene{width:85px}.flow-row{padding:10px 0}}
