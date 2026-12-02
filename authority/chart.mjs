@@ -342,7 +342,9 @@ function update(event){
   if(result.accuracy===null) info.push('At or numerically indistinguishable from 50%, the limiting shares alone do not determine the verdict.');
   lab.querySelector('[data-info]').textContent=info.join(' ');
   if(drawn) drawDensity();
-  drawDist(histogram(pop,result.intervals));drawCurves(share,result);
+  const bins=histogram(pop,result.intervals);
+  drawDist(bins);drawCurves(share,result);
+  if(document.getElementById('plots')) document.dispatchEvent(new CustomEvent('crowd-results',{detail:{results,bins,rho}}));
 }
 function selectPoint(e){
   const box=curves.getBoundingClientRect(), pct=100*(e.clientX-box.left-35)/(box.width-47);
