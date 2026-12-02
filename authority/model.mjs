@@ -178,3 +178,26 @@ export function histogram(p,intervals) {
     return {sincere:Math.max(0,b-a-random),random};
   });
 }
+
+// Each group is a point mass in the limiting population. Integrate vote
+// margins over capability ranks so targeted random voters can split a group.
+export function groupPopulation(groups, rho) {
+  const sorted = [...groups].sort((a, b) => a.eta - b.eta);
+  const mean = sorted.reduce((sum, group) => sum + group.share * group.eta, 0);
+  const variance = sorted.reduce((sum, group) => sum + group.share * (group.eta - mean) ** 2, 0);
+  const ranks = Array(11).fill(0);
+  const prefix = Array.from({length: 101}, () => [0, 0]);
+  let start = 0;
+  for (const {eta, share} of sorted) {
+    const rates = passRates(eta, rho);
+    for (let i = 1; i <= 100; i++) {
+      const mass = Math.max(0, Math.min(share, i / 100 - start));
+      for (let w = 0; w < 2; w++) prefix[i][w] += mass * (rates[w] - .5);
+    }
+    for (let i = 1; i <= 10; i++) {
+      if (eta < i / 10 || i === 10) ranks[i] += share;
+    }
+    start += share;
+  }
+  return {rho, mean, sd: Math.sqrt(variance), prefix, ranks, two: false, strong: 0};
+}

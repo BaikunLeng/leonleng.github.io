@@ -1,4 +1,4 @@
-import {population,momentPopulation,shareBounds,outcomes,histogram} from './model.mjs?v=4';
+import {population,groupPopulation,momentPopulation,shareBounds,outcomes,histogram} from './model.mjs?v=5';
 const lab=document.querySelector('.authority-lab');
 const get=name=>lab.querySelector('[name="'+name+'"]');
 const value=name=>Number(get(name).value);
@@ -6,6 +6,71 @@ const percent=x=>(100*x).toFixed(1)+'%';
 const curves=lab.querySelector('[data-curves]'), dist=lab.querySelector('[data-dist]');
 const colors=['#137476','#955433'], keys=['passAligned','passMisaligned'];
 let results=[], pop, signature='', curveSignature='';
+const examples = {
+  A: [[.3, 500], [.7, 500]],
+  B: [[.1, 125], [.5, 750], [.9, 125]]
+};
+const makeGroups = key => examples[key].map(([eta, units]) => ({eta, units}));
+let groups = makeGroups('A');
+const rows = lab.querySelector('[data-group-rows]');
+
+// Apportion tenths of a percent by largest remainder to keep shares exact.
+function redistribute(others, units) {
+  const total = others.reduce((sum, g) => sum + g.units, 0);
+  const shares = others.map(g => {
+    const target = units * (total ? g.units / total : 1 / others.length);
+    g.units = Math.floor(target);
+    return {g, remainder: target - g.units};
+  });
+  const extra = units - others.reduce((sum, g) => sum + g.units, 0);
+  shares.sort((a, b) => b.remainder - a.remainder).slice(0, extra).forEach(({g}) => g.units++);
+}
+function renderGroups(rebuild) {
+  if (rebuild) {
+    rows.replaceChildren(...groups.map(() => lab.querySelector('[data-group-template]').content.cloneNode(true)));
+  }
+  groups.forEach((g, i) => {
+    const row = rows.children[i];
+    for (const field of ['eta', 'share']) {
+      const input = row.querySelector('[data-field="' + field + '"]');
+      input.value = field === 'eta' ? g.eta : g.units / 10;
+      input.setAttribute('aria-label', 'Group ' + (i + 1) + (field === 'eta' ? ' capability' : ' population share'));
+      input.parentElement.querySelector('output').textContent = field === 'eta' ? g.eta.toFixed(2) : (g.units / 10) + '%';
+      input.disabled = field === 'share' && groups.length === 1;
+    }
+    row.querySelector('[data-remove]').disabled = groups.length === 1;
+    row.querySelector('[data-remove]').setAttribute('aria-label', 'Remove group ' + (i + 1));
+  });
+}
+rows.addEventListener('input', event => {
+  const input = event.target;
+  const index = Array.from(rows.children).indexOf(input.closest('.crowd-group'));
+  if (input.dataset.field === 'eta') groups[index].eta = Number(input.value);
+  if (input.dataset.field === 'share') {
+    groups[index].units = Math.round(Number(input.value) * 10);
+    redistribute(groups.filter((g, i) => i !== index), 1000 - groups[index].units);
+  }
+  renderGroups(false);
+});
+rows.addEventListener('click', event => {
+  if (!event.target.closest('[data-remove]') || groups.length < 2) return;
+  groups.splice(Array.from(rows.children).indexOf(event.target.closest('.crowd-group')), 1);
+  redistribute(groups, 1000);
+  renderGroups(true);
+  update();
+});
+lab.querySelector('[data-add-group]').addEventListener('click', () => {
+  groups.push({eta: .5, units: 0});
+  renderGroups(true);
+  update();
+});
+lab.querySelectorAll('[data-population]').forEach(button => button.addEventListener('click', () => {
+  groups = makeGroups(button.dataset.population);
+  get('shape').value = 'custom';
+  renderGroups(true);
+  update();
+}));
+renderGroups(true);
 function setup(canvas){
   const w=canvas.clientWidth,h=canvas.clientHeight;
   if(!w) return null;
@@ -53,6 +118,8 @@ function update(event){
   }
   const rho=value('rho')/100;
   const shape=get('shape').value;
+  const custom=shape==='custom';
+  lab.querySelector('[data-group-editor]').hidden=!custom;
   const moments=shape==='beta' || shape==='matched';
   const mean=value('mean'), maxVariance=Number((mean*(1-mean)).toFixed(4));
   get('variance').max=maxVariance;
@@ -70,9 +137,9 @@ function update(event){
   const placement=get('placement').value, mix=value('mix')/100;
   const lo=value('lo'),hi=value('hi'),highShare=value('highShare');
   const share=value('random');
-  const config=moments ? [rho,shape,mean,variance,matchedShare].join() : [rho,shape,lo,hi,highShare].join();
+  const config=custom ? JSON.stringify([rho,shape,groups]) : moments ? [rho,shape,mean,variance,matchedShare].join() : [rho,shape,lo,hi,highShare].join();
   if(config!==signature){
-    pop=moments ? momentPopulation(shape,mean,variance,matchedShare,rho) : population(shape,lo/100,hi/100,highShare/100,rho);
+    pop=custom ? groupPopulation(groups.map(g => ({eta:g.eta, share:g.units/1000})),rho) : moments ? momentPopulation(shape,mean,variance,matchedShare,rho) : population(shape,lo/100,hi/100,highShare/100,rho);
     signature=config;
   }
   const curvesKey=[config,placement,mix].join();
@@ -81,7 +148,7 @@ function update(event){
     curveSignature=curvesKey;
   }
   for(const name of ['mean','variance']) get(name).closest('label').hidden=!moments;
-  for(const name of ['lo','hi']) get(name).closest('label').hidden=moments;
+  for(const name of ['lo','hi']) get(name).closest('label').hidden=moments || custom;
   get('highShare').closest('label').hidden=shape!=='two';
   mixControl.closest('label').hidden=shape!=='matched' || variance===0 || variance===maxVariance;
   get('mix').closest('label').hidden=placement!=='mix';
@@ -91,6 +158,7 @@ function update(event){
   const displays={mean:mean.toFixed(2),variance:variance.toFixed(4),matchedShare:percent(pop.strong),lo:(lo/100).toFixed(2),hi:(hi/100).toFixed(2),rho:value('rho')+'%',highShare:highShare+'%',random:share+'%',mix:value('mix')+'%'};
   for(const [id,out] of Object.entries(displays)) lab.querySelector('#out-'+id).textContent=out;
   const result=results[share];
+  for(const key of keys) lab.querySelector('[data-pass-share="'+key+'"]').textContent=percent(result[key]);
   for(const key of ['accuracy','aligned','rejected','falsePass']){
     lab.querySelector('[data-stat="'+key+'"]').textContent=result[key]===null ? 'Boundary' : percent(result[key]);
   }
