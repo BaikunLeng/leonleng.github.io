@@ -1,0 +1,28 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.567
+Who should decide whether a language model meets the alignment standard before release?
+
+00:00:04.667 --> 00:00:10.733
+The developer can evaluate it internally, pay an expert panel, or commit to a vote by trial users.
+
+00:00:10.833 --> 00:00:18.650
+Self-assessment lets the developer withhold after seeing its evidence. Independent experts charge a fee and control the release decision.
+
+00:00:18.750 --> 00:00:24.150
+A firm can prefer a less accurate evaluator when its reports support sales or its fees are lower.
+
+00:00:24.250 --> 00:00:29.650
+Trial users have already seen the candidate. A strict majority must vote pass to release it.
+
+00:00:29.750 --> 00:00:36.067
+Some people click at random. Their ballots are fair coins, even when the people casting them are highly capable.
+
+00:00:36.167 --> 00:00:42.733
+Consider one hundred voters, with twenty clicking at random. Keep the prior and the ability distribution fixed.
+
+00:00:42.833 --> 00:00:53.400
+If the random voters come from the weaker group, almost every misaligned model is rejected. Move those same random ballots to the stronger group, and only about two percent are rejected.
+
+00:00:53.500 --> 00:00:58.233
+Try changing the population, prior, and random voters in the chart below.

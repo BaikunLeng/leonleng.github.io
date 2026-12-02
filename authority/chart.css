@@ -1,0 +1,28 @@
+#on-whose-authority .authority-caption{margin-bottom:12px}
+#on-whose-authority .research-figure{margin-bottom:10px}
+.authority-lab{margin:10px 0 8px;padding:16px;border:1px solid #d7e3e0;border-radius:8px;color:#243636;background:#fff;font:14px/1.4 system-ui,sans-serif}
+.authority-lab h4{font-size:16px;margin:0 0 2px;color:#1c3f40}
+.authority-lab p{margin:0 0 10px;font-size:12px;color:#536263}
+.authority-lab .controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 16px}
+.authority-lab label{display:block;font-size:12px;font-weight:550}
+.authority-lab select{width:100%;margin-top:4px;border:1px solid #c8d3cf;border-radius:4px;background:white;padding:5px;font:inherit}
+.authority-lab input{width:100%;accent-color:#147775;margin:4px 0;cursor:pointer}
+.authority-lab output{float:right;color:#156a6b;font-variant-numeric:tabular-nums}
+.authority-lab figure{margin:10px 0}
+.authority-lab figcaption{font-size:12px;color:#4b5d5e}
+.authority-lab canvas{display:block;width:100%;height:175px}
+.authority-lab canvas[data-dist]{height:68px}
+.authority-lab canvas[data-curves]{cursor:crosshair;touch-action:pan-y}
+.authority-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #d8e2de;margin:10px 0;padding-top:8px;gap:8px}
+.authority-metrics span{font-size:11px;display:block;line-height:1.35}
+.authority-metrics strong{font-size:20px;font-variant-numeric:tabular-nums}
+.authority-lab summary{cursor:pointer;color:#34585b;font-size:12px}
+.authority-lab details p{margin:5px 0 0}
+.authority-key{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px}
+.authority-key span:before{display:inline-block;content:'';width:14px;vertical-align:middle;margin-right:4px;border-top:3px solid var(--tone)}
+.authority-key span:nth-child(2):before{border-top-style:dashed}.authority-key span:nth-child(3):before{border-top-style:dotted}
+
+@media(max-width:490px){.authority-metrics{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:8px}}
+@media(max-width:460px){
+  .authority-lab .controls label:has(select){grid-column:1/-1}
+}

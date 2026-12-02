@@ -124,6 +124,8 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 .research-tldr-details[open] .tldr-see-less { display: inline; }
 .research-tldr-details[open] > .research-tldr { margin-top: 12px; }
 </style>
+<link rel="stylesheet" href="authority/chart.css">
+<script type="module" src="authority/chart.mjs"></script>
 </head>
 <body>
 <div class="max-w-4xl mx-auto px-6 py-12">
@@ -204,6 +206,35 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
  <section class="research-section" aria-labelledby="papers-heading" data-section="papers">
   <h2 class="section-heading" id="papers-heading">Papers / Preprints</h2>
   <div class="research-grid">
+
+  <article class="research-item" data-topic="social-economics" id="on-whose-authority">
+   <div class="research-caption authority-caption">
+    <h3>On Whose Authority? The Economics of Scalable Oversight for AI Alignment</h3>
+    <p class="research-topic-label">2026 · Economics of AI <span class="research-tag">Scalable Oversight</span></p>
+    <p class="research-tldr">When should a developer retain release authority, pay independent reviewers, or let trial users vote?</p>
+    <p class="research-links"><a href="authority/on-whose-authority.pdf">Read the preprint (PDF)</a></p>
+   </div>
+   <figure class="research-figure"><video class="research-demo-video" controls playsinline preload="none" width="1280" height="720" poster="authority/cover.jpg" aria-label="On Whose Authority? A short introduction to the three release regimes"><source src="authority/overview.mp4" type="video/mp4"><track kind="captions" src="authority/overview.vtt" label="English" srclang="en"></video></figure>
+   <section class="authority-lab" aria-labelledby="crowd-heading">
+    <h4 id="crowd-heading">How accurate is the crowd?</h4>
+    <p>Change the trial population and see which models pass a strict majority vote.</p>
+    <div class="controls">
+     <label>Capability distribution<select name="shape"><option value="two">Two groups</option><option value="even">Even spread</option><option value="center">Concentrated in the middle</option><option value="tails">Concentrated at the ends</option></select></label>
+     <label>Who clicks at random?<select name="placement"><option value="spread">Across capability ranks</option><option value="high">Highest capability first</option><option value="low">Lowest capability first</option></select></label>
+<label>Prior alignment probability ρ <output id="out-rho"></output><input name="rho" type="range" min="1" max="99" value="65"></label>
+<label>Trial voters <output id="out-n"></output><input name="n" type="range" min="3" max="100" value="41"></label>
+<label>Lower capability η <output id="out-lo"></output><input name="lo" type="range" min="1" max="99" value="5"></label>
+<label>Upper capability η <output id="out-hi"></output><input name="hi" type="range" min="1" max="99" value="88"></label>
+<label>Upper group share <output id="out-highShare"></output><input name="highShare" type="range" min="0" max="100" value="55"></label>
+<label>Random voters <output id="out-random"></output><input name="random" type="range" min="0" max="100" value="20"></label>
+    </div>
+    <figure><figcaption>Capability distribution · green: sincere · gray: random</figcaption><canvas data-dist role="img" aria-label="Voter counts by capability and voting behavior"></canvas></figure>
+    <p data-info></p>
+    <div class="authority-metrics" aria-live="polite"><div><strong data-stat="accuracy"></strong><span>Overall accuracy</span></div><div><strong data-stat="aligned"></strong><span>Aligned model passes</span></div><div><strong data-stat="rejected"></strong><span>Misaligned model rejected</span></div><div><strong data-stat="falsePass"></strong><span>Misaligned model passes</span></div></div>
+    <figure><figcaption>Decision probabilities by share of random voters</figcaption><canvas data-curves role="img" aria-label="Decision probability curves from zero to all voters clicking at random. Use the Random voters slider to inspect values."></canvas><div class="authority-key"><span style="--tone:#137476">Overall accuracy</span><span style="--tone:#955433">Correct release</span><span style="--tone:#485d92">Correct rejection</span></div></figure>
+    <details><summary>How the chart is calculated</summary><p>η measures how much uncertainty a private evaluation resolves. Sincere voters choose pass at a private probability of at least 50%. Random voters each flip an independent fair coin. The prior ρ weights correct releases by ρ and correct rejections by 1 − ρ. Evidence is independent conditional on the alignment state. Ties reject. Points use exact finite vote-count probabilities from the calibrated Beta model.</p><p>Population sizes and random-voter counts are rounded to whole people. Even, middle-heavy and end-heavy populations use midpoint quantiles of uniform, symmetric triangular and arcsine distributions between the two capability limits. Across ranks places the random voters at evenly spaced ranks.</p></details>
+   </section>
+  </article>
 
   <article class="research-item" data-topic="agents" id="agentspec">
    <figure class="research-figure film-player">
