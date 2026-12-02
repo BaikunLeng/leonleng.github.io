@@ -1,4 +1,4 @@
-import {population,groupPopulation,momentPopulation,shareBounds,outcomes,histogram} from './model.mjs?v=5';
+import {population,drawnLaw,groupPopulation,momentPopulation,shareBounds,outcomes,histogram} from './model.mjs?v=8';
 const lab=document.querySelector('.authority-lab');
 const get=name=>lab.querySelector('[name="'+name+'"]');
 const value=name=>Number(get(name).value);
@@ -133,6 +133,60 @@ function setup(canvas){
   const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);ctx.font='10px system-ui';
   return {ctx,w,h};
 }
+const density = lab.querySelector('[data-density]');
+const initialCurve = () => Array.from({length: 101}, (_, i) => .16 + .56 * Math.exp(-((i - 50) ** 2) / 440));
+let heights = initialCurve(), previous = null, cursor = 50;
+function drawDensity() {
+  const frame = setup(density);
+  if (!frame) return;
+  const {ctx, w, h} = frame;
+  ctx.strokeStyle = '#dbe5e2';
+  for (const level of [.25,.5,.75]) {
+    ctx.beginPath();ctx.moveTo(0,level*h);ctx.lineTo(w,level*h);ctx.stroke();
+  }
+  ctx.beginPath();
+  heights.forEach((v,i) => {
+    const x = w*i/100, y = (1-v)*h;
+    if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  });
+  ctx.strokeStyle='#147775';ctx.lineWidth=2.5;ctx.stroke();
+  ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.closePath();
+  ctx.fillStyle='rgba(20,119,117,.16)';ctx.fill();
+  if (document.activeElement===density) {
+    ctx.fillStyle='#175a59';ctx.beginPath();ctx.arc(cursor*w/100,(1-heights[cursor])*h,4,0,Math.PI*2);ctx.fill();
+  }
+}
+function editCurve(index, height) {
+  const from = previous ?? index, fromHeight = heights[from];
+  const saved = heights[index];
+  for (let i=Math.min(from,index);i<=Math.max(from,index);i++) {
+    heights[i] = from===index ? height : fromHeight + (height-fromHeight)*(i-from)/(index-from);
+  }
+  if (!heights.some(v=>v>0)) heights[index]=saved || .01;
+  previous=index;cursor=index;
+  update();
+}
+function drawAt(event) {
+  const box = density.getBoundingClientRect();
+  const clamp = v => Math.max(0,Math.min(1,v));
+  editCurve(Math.round(100*clamp((event.clientX-box.left)/box.width)),clamp(1-(event.clientY-box.top)/box.height));
+}
+density.addEventListener('pointerdown', e => {
+  if (!e.isPrimary || e.button!==0) return;
+  density.setPointerCapture(e.pointerId); previous=null;drawAt(e);
+});
+density.addEventListener('pointermove', e => {if (density.hasPointerCapture(e.pointerId)) drawAt(e)});
+density.addEventListener('lostpointercapture', () => {previous=null});
+density.addEventListener('keydown', e => {
+  if (!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) return;
+  e.preventDefault();
+  if (e.key==='ArrowLeft' || e.key==='ArrowRight') {
+    cursor=Math.max(0,Math.min(100,cursor+(e.key==='ArrowLeft'?-1:1)));drawDensity();
+  } else {
+    previous=null;editCurve(cursor,Math.max(0,Math.min(1,heights[cursor]+(e.key==='ArrowUp'?.05:-.05))));previous=null;
+  }
+});
+lab.querySelector('[data-reset-density]').addEventListener('click',()=>{heights=initialCurve();previous=null;update()});
 function drawDist(bins){
   const s=setup(dist); if(!s)return;
   const {ctx,w,h}=s;
@@ -172,7 +226,8 @@ function update(event){
   }
   const rho=value('rho')/100;
   const shape=lab.querySelector('[name=shape]:checked').value;
-  const custom=shape==='custom';
+  const drawn=shape==='drawn', custom=shape==='custom';
+  lab.querySelector('[data-density-editor]').hidden=!drawn;
   lab.querySelector('[data-group-editor]').hidden=!custom;
   const moments=shape==='beta' || shape==='matched';
   const mean=value('mean'), maxVariance=Number((mean*(1-mean)).toFixed(4));
@@ -191,9 +246,14 @@ function update(event){
   const placement=get('placement').value, mix=value('mix')/100;
   const lo=value('lo'),hi=value('hi'),highShare=value('highShare');
   const share=value('random');
-  const config=custom ? JSON.stringify([rho,shape,groups]) : moments ? [rho,shape,mean,variance,matchedShare].join() : [rho,shape,lo,hi,highShare].join();
+  const config=drawn ? JSON.stringify([rho,shape,heights]) : custom ? JSON.stringify([rho,shape,groups]) : moments ? [rho,shape,mean,variance,matchedShare].join() : [rho,shape,lo,hi,highShare].join();
   if(config!==signature){
-    pop=custom ? groupPopulation(groups.map(g => ({eta:g.eta, share:g.units/1000})),rho) : moments ? momentPopulation(shape,mean,variance,matchedShare,rho) : population(shape,lo/100,hi/100,highShare/100,rho);
+    if(drawn) {
+      const law=drawnLaw(heights);
+      pop=population('drawn',0,1,0,rho,law);
+      const lower=law.lower(1/3), upper=1-law.lower(2/3);
+      lab.querySelector('[data-density-shares]').textContent='Share in each third of the capability range: low '+percent(lower)+' · middle '+percent(1-lower-upper)+' · high '+percent(upper)+'.';
+    } else pop=custom ? groupPopulation(groups.map(g => ({eta:g.eta, share:g.units/1000})),rho) : moments ? momentPopulation(shape,mean,variance,matchedShare,rho) : population(shape,lo/100,hi/100,highShare/100,rho);
     signature=config;
   }
   const curvesKey=[config,placement,mix].join();
@@ -202,7 +262,7 @@ function update(event){
     curveSignature=curvesKey;
   }
   for(const name of ['mean','variance']) get(name).closest('label').hidden=!moments;
-  for(const name of ['lo','hi']) get(name).closest('label').hidden=moments || custom;
+  for(const name of ['lo','hi']) get(name).closest('label').hidden=moments || custom || drawn;
   get('highShare').closest('label').hidden=shape!=='two';
   mixControl.closest('label').hidden=shape!=='matched' || variance===0 || variance===maxVariance;
   get('mix').closest('label').hidden=placement!=='mix';
@@ -221,6 +281,7 @@ function update(event){
   if(placement==='mix' && share) info.push(percent(result.highRandom/(share/100))+' of random voters come from the higher-capability group.');
   if(result.accuracy===null) info.push('At or numerically indistinguishable from 50%, the limiting shares alone do not determine the verdict.');
   lab.querySelector('[data-info]').textContent=info.join(' ');
+  if(drawn) drawDensity();
   drawDist(histogram(pop,result.intervals));drawCurves(share);
 }
 function selectPoint(e){

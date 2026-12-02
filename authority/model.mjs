@@ -201,3 +201,43 @@ export function groupPopulation(groups, rho) {
   }
   return {rho, mean, sd: Math.sqrt(variance), prefix, ranks, two: false, strong: 0};
 }
+
+// Normalize a linearly interpolated drawing. Integrating the linear density on
+// each interval gives its exact mass and first two moments.
+export function drawnLaw(heights) {
+  const n = heights.length - 1;
+  const width = 1 / n;
+  const cumulative = [0];
+  let first = 0, second = 0;
+  for (let i = 0; i < n; i++) {
+    const x = i * width, a = heights[i], b = heights[i + 1];
+    const mass = width * (a + b) / 2;
+    const offset = width ** 2 * (a + 2*b) / 6;
+    cumulative.push(cumulative[i] + mass);
+    first += x * mass + offset;
+    second += x*x*mass + 2*x*offset + width**3 * (a + 3*b) / 12;
+  }
+  const total = cumulative[n];
+  if (!(total > 0)) throw new RangeError('The density must have positive area.');
+  const mean = first / total;
+  function lower(x) {
+    if (x <= 0 || x >= 1) return x <= 0 ? 0 : 1;
+    const i = Math.floor(x*n), t = x*n - i;
+    return (cumulative[i] + width*t*(heights[i]+(heights[i+1]-heights[i])*t/2)) / total;
+  }
+  function inverse(rank) {
+    const target = rank * total;
+    if (rank <= 0 || rank >= 1) return rank <= 0 ? 0 : 1;
+    let i = 0, end = n;
+    while (end - i > 1) {
+      const mid = Math.floor((i + end)/2);
+      if (cumulative[mid] <= target) i = mid;
+      else end = mid;
+    }
+    const area = (target - cumulative[i])/width, a = heights[i];
+    if (area === 0) return i * width;
+    const disc = Math.max(0, a*a + 2*(heights[i+1]-a)*area);
+    return width * (i + Math.min(1, 2*area / (a + Math.sqrt(disc))));
+  }
+  return {mean, sd:Math.sqrt(Math.max(0,second/total-mean*mean)), lower, inverse};
+}

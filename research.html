@@ -124,8 +124,8 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 .research-tldr-details[open] .tldr-see-less { display: inline; }
 .research-tldr-details[open] > .research-tldr { margin-top: 12px; }
 </style>
-<link rel="stylesheet" href="authority/chart.css?v=7">
-<script type="module" src="authority/chart.mjs?v=7"></script>
+<link rel="stylesheet" href="authority/chart.css?v=8">
+<script type="module" src="authority/chart.mjs?v=8"></script>
 </head>
 <body>
 <div class="max-w-4xl mx-auto px-6 py-12">
@@ -218,7 +218,15 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
    <section class="authority-lab" aria-labelledby="crowd-heading">
     <h4 id="crowd-heading">How accurate is the crowd?</h4>
     <p>Edit the distribution of capability in an infinite population of trial voters.</p>
-    <div data-group-editor>
+    <div data-density-editor>
+     <figure><figcaption>Population density by capability</figcaption><canvas data-density tabindex="0" aria-label="Edit the capability density. Use left and right arrows to choose a capability, up and down to change its relative density."></canvas>
+      <div class="density-axis"><span>0 · Low capability</span><span>η</span><span>High capability · 1</span></div>
+     </figure>
+     <p>Draw across the chart. A higher curve puts more voters in that capability range.</p>
+     <p data-density-shares></p>
+     <button type="button" data-reset-density>Reset curve</button>
+    </div>
+    <div data-group-editor hidden>
      <figure class="crowd-editor"><figcaption>Population share</figcaption>
       <div class="crowd-axes"><div class="crowd-ticks" aria-hidden="true"><span>100%</span><span>50%</span><span>0%</span></div><div data-group-plot aria-label="Editable capability distribution"></div></div>
       <div class="crowd-xaxis"><span>0</span><span>Capability η</span><span>1</span></div>
@@ -235,13 +243,14 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
     <div class="crowd-actions"><button type="button" data-population="A">Population A · two groups</button><button type="button" data-population="B">Population B · three groups</button></div>
     <fieldset class="crowd-shapes"><legend>Capability distribution</legend>
      <div class="crowd-shape-options">
+      <label><input type="radio" name="shape" value="drawn" checked><span>Draw a continuous distribution</span></label>
       <label><input type="radio" name="shape" value="beta"><span>Beta distribution</span></label>
       <label><input type="radio" name="shape" value="matched"><span>Two groups with the same moments</span></label>
       <label><input type="radio" name="shape" value="two"><span>Two groups</span></label>
       <label><input type="radio" name="shape" value="even"><span>Even spread</span></label>
       <label><input type="radio" name="shape" value="center"><span>Concentrated in the middle</span></label>
       <label><input type="radio" name="shape" value="tails"><span>Concentrated at the ends</span></label>
-      <label><input type="radio" name="shape" value="custom" checked><span>Custom capability groups</span></label>
+      <label><input type="radio" name="shape" value="custom"><span>Custom capability groups</span></label>
      </div>
     </fieldset>
     </details>
