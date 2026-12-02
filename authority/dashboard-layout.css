@@ -46,3 +46,39 @@ article{grid-template-columns:minmax(310px,.92fr) minmax(0,2fr);gap:18px;align-i
 .plot,.authority-lab{background:var(--lab-surface)}
 
 :root{--lab-fill:rgba(163,76,49,.16)}
+#conclusions>#comparison,#conclusions>#expert-incentives{width:100%;max-width:80ch;box-sizing:border-box;margin:24px 0 32px}
+#comparison .comparison{margin:14px 0 0;padding:18px}
+#comparison .case-buttons{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+#comparison .case-buttons button{background:var(--lab-surface);color:var(--lab-accent);border:1px solid var(--lab-line);border-radius:4px;padding:8px 10px;cursor:pointer}
+#comparison #market{align-items:end}
+#comparison .rank-pair,#comparison .contract-controls,#comparison .case-settings{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#comparison .rank-pair{margin:16px 0;background:#f4efe6;border-radius:5px;padding:14px 16px;color:var(--lab-muted);font-size:14px}
+#comparison .rank-pair strong{display:block;color:var(--lab-ink);font:normal 23px/1.35 var(--serif)}
+#comparison #market{display:block}#comparison .case-settings{margin-top:10px}#comparison #market details{margin-top:10px}
+#comparison #market label:has(input[type=checkbox]){grid-column:1/-1;display:flex;align-items:center;gap:8px}
+#comparison #market input[type=checkbox]{width:auto}
+#comparison #case-guide{color:var(--lab-muted)}
+@media(max-width:520px){#comparison .rank-pair,#comparison .case-settings,#comparison .contract-controls{grid-template-columns:1fr}}
+#comparison .decision-errors,#comparison .cost-experiment{margin:18px 0;padding:14px 0;border-block-start:1px solid var(--lab-line)}
+#comparison .decision-errors h4,#comparison .cost-experiment h4{margin:0;font:normal 20px var(--serif)}
+#comparison #error-bars>div{margin:10px 0}
+#comparison .err-head{display:flex;justify-content:space-between;font-size:14px}
+#comparison .err-track{display:flex;height:8px;background:#eee9df;border-radius:3px;overflow:hidden}
+#comparison .mist{display:inline-block;width:.8em;height:.8em}#comparison .err-track i{height:100%}
+#comparison .false{background:#a4563b}#comparison .reject{background:#576c7a}
+#comparison .cost-experiment input{width:100%;accent-color:#9c482d}
+#comparison .case-buttons button[aria-pressed=true]{background:#9c482d;color:white;border-color:#9c482d}
+#redraw-choice{padding:8px 13px;border:1px solid #9c482d;border-radius:4px;color:#82391f;background:white;cursor:pointer}
+#ability-visual{margin:8px 0;max-width:34em}
+.f4-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;align-items:start}
+.f4-grid label{display:block;margin:12px 0}.f4-grid input,.f4-grid select{display:block;width:100%;accent-color:#9c482d}.f4-grid output{float:right}.f4-grid svg{width:100%}.f4-grid button{color:#813e29;padding:6px 10px;cursor:pointer}.f4-meter{position:relative;background:#eee9df;height:9px}.f4-meter i{display:block;height:100%;background:#677752}.f4-meter:after{content:'';position:absolute;left:50%;top:-3px;height:15px;border-left:2px dashed #333}
+@media(max-width:760px){.f4-grid{grid-template-columns:1fr}}
+#conclusions>#crowd-result,#conclusions>#plots{box-sizing:border-box;width:100%;max-width:80ch}
+#crowd-result .f4-grid{display:flex;flex-direction:column;gap:16px}
+#crowd-result .f4-grid>.plot{box-sizing:border-box;width:100%;margin:0}
+#f4-pair>div{margin:12px 0}#f4-pair .f4-meter{margin:5px 0}
+#f4-bands table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#f4-bands th,#f4-bands td{padding:6px;text-align:right;border-bottom:1px solid var(--lab-line)}
+#f4-bands th:first-child{text-align:left}
+
+#crowd-result .f4-answer{background:#f4efe6;border-left:4px solid #985036;padding:18px 20px}#crowd-result .f4-answer small{color:#854529;font-weight:700;letter-spacing:.06em}#crowd-result .f4-answer h4{font:normal 24px/1.25 var(--serif);margin:6px 0}#f4-answer-margin{font-weight:600;margin:8px 0}#f4-answer-detail{margin-bottom:0}

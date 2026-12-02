@@ -1,6 +1,7 @@
 const labStyle=getComputedStyle(document.documentElement);const labColor=(key,fallback)=>labStyle.getPropertyValue('--lab-'+key).trim()||fallback;
 import {population,drawnLaw,groupPopulation,momentPopulation,shareBounds,outcomes,histogram,capabilityBands,totalClickRate,scaleClickRates,bandOutcomes} from './model.mjs?v=9';
-const lab=document.querySelector('.authority-lab');
+const setupPanel=document.querySelector('#case-evaluators');
+const lab=setupPanel?document.querySelector('main'):document.querySelector('.authority-lab');
 const get=name=>lab.querySelector('[name="'+name+'"]');
 const value=name=>Number(get(name).value);
 const percent=x=>(100*x).toFixed(1)+'%';
@@ -345,7 +346,7 @@ function update(event){
   if(drawn) drawDensity();
   const bins=histogram(pop,result.intervals);
   drawDist(bins);drawCurves(share,result);
-  if(document.getElementById('plots')) document.dispatchEvent(new CustomEvent('crowd-results',{detail:{results,bins,rho,result}}));
+  if(document.getElementById('plots')) document.dispatchEvent(new CustomEvent('crowd-results',{detail:{results,bins,rho,result,randomShare:share,capMean:pop.mean,oneAbility:custom&&groups.length===1}}));
 }
 function selectPoint(e){
   const box=curves.getBoundingClientRect(), pct=100*(e.clientX-box.left-35)/(box.width-47);
@@ -354,7 +355,14 @@ function selectPoint(e){
 }
 curves.addEventListener('pointerdown',selectPoint);
 curves.addEventListener('pointermove',e=>{if(e.buttons===1)selectPoint(e)});
-lab.addEventListener('input',update);
+(setupPanel||lab).addEventListener('input',e=>{if(e.target.form?.id!=='market')update(e)});
 lab.querySelector('.crowd-breakdown').addEventListener('toggle',()=>update());
 new ResizeObserver(()=>update()).observe(lab);
 update();
+
+document.addEventListener('comparison-example',({detail:{ability,prior=70,random=10}})=>{
+ groups=[{eta:ability,units:1000}];get('shape').value='custom';get('rho').value=prior;
+ get('placement').value='spread';get('random').value=random;renderGroups(true);update();
+});
+
+document.querySelector('#case-setup')?.addEventListener('toggle',e=>{if(e.target.open)requestAnimationFrame(()=>update())});

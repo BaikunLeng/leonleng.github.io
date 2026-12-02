@@ -2,7 +2,7 @@ import {betaDistribution,passRates} from './model.mjs?v=12';
 const law=(a,b)=>betaDistribution(a/(a+b),a*b/((a+b)**2*(a+b+1)));
 const logit=x=>Math.log(x/(1-x));
 
-function selfReview(p,size){
+export function selfReview(p,size){
  const {rho,v,k,loss,H,h,ref,eta}=p, concentration=(1-eta)/eta;
  const a=rho*concentration,b=(1-rho)*concentration, marginal=law(a,b);
  const trust=eta*h/(h+ref), types=Array.from({length:size},(_,i)=>marginal.inverse((i+.5)/size));
