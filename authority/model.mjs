@@ -10,14 +10,14 @@ function logGamma(x) {
   const t = z + 7.5;
   return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(sum);
 }
-function fraction(a,b) {
+function fraction(a,b,x=0.5) {
   const safe = x => Math.abs(x) < 1e-30 ? 1e-30 : x;
-  let c = 1, d = 1 / safe(1 - (a+b)*0.5/(a+1)), h = d;
+  let c = 1, d = 1 / safe(1 - (a+b)*x/(a+1)), h = d;
   for (let m=1; m<=160; m++) {
     const j=2*m;
-    let v=m*(b-m)*0.5/((a+j-1)*(a+j));
+    let v=m*(b-m)*x/((a+j-1)*(a+j));
     d=1/safe(1+v*d); c=safe(1+v/c); h*=d*c;
-    v=-(a+m)*(a+b+m)*0.5/((a+j)*(a+j+1));
+    v=-(a+m)*(a+b+m)*x/((a+j)*(a+j+1));
     d=1/safe(1+v*d); c=safe(1+v/c);
     const ratio=d*c;
     h*=ratio;
@@ -31,6 +31,15 @@ function passTail(a,b) {
   return Math.max(0,Math.min(1,result));
 }
 export function passRates(e,rho) {
+  if (e === 0) return rho >= .5 ? [1,1] : [0,0];
+  if (e >= 1) return [1,0];
+  // Tiny positive capability at a symmetric prior approaches an informative
+  // coin, whereas a voter with exactly zero capability faces an actual tie.
+  if (e < 1e-5 && rho === .5) {
+    const gain=Math.sqrt(e/(2*Math.PI))*(1+e/4);
+    return [.5+gain,.5-gain];
+  }
+  if (e < 1e-6 && Math.abs(rho-.5)>=.00999) return rho>.5 ? [1,1] : [0,0];
   const k=(1-e)/e, a=rho*k, b=(1-rho)*k;
   return [passTail(a+1,b),passTail(a,b+1)];
 }
@@ -49,23 +58,74 @@ function cdf(e,shape,lo,hi) {
   if (shape === 'tails') return 2*Math.asin(Math.sqrt(z))/Math.PI;
   return z;
 }
-export function population(shape,lo,hi,strong,rho) {
+function betaDistribution(mean,variance) {
+  const k=mean*(1-mean)/variance-1, a=mean*k, b=(1-mean)*k;
+  const logNorm=logGamma(k)-logGamma(a)-logGamma(b);
+  function lower(x) {
+    if (x<=0 || x>=1) return x<=0 ? 0 : 1;
+    const front=Math.exp(logNorm+a*Math.log(x)+b*Math.log1p(-x));
+    const result=x<(a+1)/(k+2) ? front*fraction(a,b,x)/a : 1-front*fraction(b,a,1-x)/b;
+    return Math.min(1,Math.max(0,result));
+  }
+  function inverse(rank) {
+    let left=0,right=1;
+    for(let j=0;j<54;j++) {
+      const mid=(left+right)/2;
+      if(lower(mid)<rank) left=mid;
+      else right=mid;
+    }
+    return (left+right)/2;
+  }
+  return {lower,inverse};
+}
+export function shareBounds(mean,v) {
+  if(v===0) return [0,1];
+  return [v/(v+(1-mean)**2),mean**2/(v+mean**2)];
+}
+export function momentPopulation(shape,mean,v,highShare,rho) {
+  const maxV=mean*(1-mean);
+  if(v<=0) return population('two',mean,mean,highShare,rho);
+  if(v>=maxV-1e-14) return population('two',0,1,mean,rho);
+  if(shape==='matched') {
+    const [lower,upper]=shareBounds(mean,v);
+    const w=Math.max(lower,Math.min(upper,highShare));
+    const lo=Math.max(0,mean-Math.sqrt(v*w/(1-w)));
+    const hi=Math.min(1,mean+Math.sqrt(v*(1-w)/w));
+    return population('two',Math.abs(w-upper)<1e-15 ? 0 : lo,Math.abs(w-lower)<1e-15 ? 1 : hi,w,rho);
+  }
+  const law=betaDistribution(mean,v);
+  return population('beta',0,1,0,rho,{...law,mean,sd:Math.sqrt(v)});
+}
+export function population(shape,lo,hi,strong,rho,law=null) {
   const two = shape === 'two';
   const prefix = [[0,0]];
   const rateLo = passRates(lo,rho), rateHi = passRates(hi,rho);
+  function quadrature(a,b) {
+    const sum=[0,0];
+    nodes.forEach((z,j)=>{
+      for (const sign of [-1,1]) {
+        const t=(a+b+sign*z*(b-a))/2, u=Math.sin(t)**2;
+        const ability=law ? law.inverse(u) : lo+(hi-lo)*quantile(u,shape);
+        const prob=passRates(ability,rho);
+        const weight=weights[j]*(b-a)/2*Math.sin(2*t);
+        for(let w=0;w<2;w++) sum[w]+=weight*(prob[w]-.5);
+      }
+    });
+    return sum;
+  }
+  function integrateRanks(a,b,coarse=quadrature(a,b),depth=0) {
+    if (!law) return coarse;
+    const mid=(a+b)/2, left=quadrature(a,mid), right=quadrature(mid,b);
+    const refined=left.map((v,w)=>v+right[w]);
+    if (depth>=14 || refined.every((v,w)=>Math.abs(v-coarse[w])<2e-14)) return refined;
+    const first=integrateRanks(a,mid,left,depth+1), last=integrateRanks(mid,b,right,depth+1);
+    return first.map((v,w)=>v+last[w]);
+  }
   if (!two) {
     for (let i=0;i<100;i++) {
       // u = sin²(t) smooths the triangular quantile at both endpoints.
       const a=Math.asin(Math.sqrt(i/100)), b=Math.asin(Math.sqrt((i+1)/100));
-      const delta=[0,0];
-      nodes.forEach((z,j)=>{
-        for (const sign of [-1,1]) {
-          const t=(a+b+sign*z*(b-a))/2, u=Math.sin(t)**2;
-          const prob=passRates(lo+(hi-lo)*quantile(u,shape),rho);
-          const weight=weights[j]*(b-a)/2*Math.sin(2*t);
-          for(let w=0;w<2;w++) delta[w]+=weight*(prob[w]-.5);
-        }
-      });
+      const delta=integrateRanks(a,b);
       prefix.push(delta.map((v,w)=>v+prefix[i][w]));
     }
   }
@@ -76,9 +136,9 @@ export function population(shape,lo,hi,strong,rho) {
     const edge=i/10;
     if(two) return (lo<edge ? 1-strong : 0)+(hi<edge ? strong : 0);
     if(lo===hi) return lo<edge ? 1 : 0;
-    return cdf(edge,shape,lo,hi);
+    return law ? law.lower(edge) : cdf(edge,shape,lo,hi);
   });
-  return {two,strong,rateLo,rateHi,prefix,mean,sd:(hi-lo)*Math.sqrt(unitVariance),ranks,rho};
+  return {two,strong,lo,hi,rateLo,rateHi,prefix,mean:law?.mean ?? mean,sd:law?.sd ?? (hi-lo)*Math.sqrt(unitVariance),ranks,rho};
 }
 function randomIntervals(p,eps,placement,mix) {
   if(placement==='spread') return [[0,1,eps]];

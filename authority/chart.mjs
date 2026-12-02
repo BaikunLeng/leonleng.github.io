@@ -1,11 +1,11 @@
-import {population,outcomes,histogram} from './model.mjs?v=3';
+import {population,momentPopulation,shareBounds,outcomes,histogram} from './model.mjs?v=4';
 const lab=document.querySelector('.authority-lab');
 const get=name=>lab.querySelector('[name="'+name+'"]');
 const value=name=>Number(get(name).value);
 const percent=x=>(100*x).toFixed(1)+'%';
 const curves=lab.querySelector('[data-curves]'), dist=lab.querySelector('[data-dist]');
 const colors=['#137476','#955433'], keys=['passAligned','passMisaligned'];
-let results=[], pop, signature='';
+let results=[], pop, signature='', curveSignature='';
 function setup(canvas){
   const w=canvas.clientWidth,h=canvas.clientHeight;
   if(!w) return null;
@@ -53,26 +53,49 @@ function update(event){
   }
   const rho=value('rho')/100;
   const shape=get('shape').value;
-  get('placement').querySelector('[value=mix]').hidden=shape!=='two';
-  if(shape!=='two' && get('placement').value==='mix') get('placement').value='spread';
+  const moments=shape==='beta' || shape==='matched';
+  const mean=value('mean'), maxVariance=Number((mean*(1-mean)).toFixed(4));
+  get('variance').max=maxVariance;
+  const variance=value('variance');
+  const [minStrong,maxStrong]=shareBounds(mean,variance);
+  const mixControl=get('matchedShare');
+  const desired=Number(mixControl.value);
+  mixControl.min=100*minStrong;
+  mixControl.max=Math.max(100*minStrong,100*maxStrong);
+  mixControl.value=Math.max(100*minStrong,Math.min(100*maxStrong,desired));
+  const matchedShare=value('matchedShare')/100;
+  const two=shape==='two' || shape==='matched';
+  get('placement').querySelector('[value=mix]').hidden=!two;
+  if(!two && get('placement').value==='mix') get('placement').value='spread';
   const placement=get('placement').value, mix=value('mix')/100;
   const lo=value('lo'),hi=value('hi'),highShare=value('highShare');
   const share=value('random');
-  const config=[rho,shape,placement,lo,hi,highShare,mix].join();
+  const config=moments ? [rho,shape,mean,variance,matchedShare].join() : [rho,shape,lo,hi,highShare].join();
   if(config!==signature){
-    pop=population(shape,lo/100,hi/100,highShare/100,rho);
-    results=Array.from({length:101},(_,i)=>outcomes(pop,i,placement,mix));
+    pop=moments ? momentPopulation(shape,mean,variance,matchedShare,rho) : population(shape,lo/100,hi/100,highShare/100,rho);
     signature=config;
   }
+  const curvesKey=[config,placement,mix].join();
+  if(curvesKey!==curveSignature){
+    results=Array.from({length:101},(_,i)=>outcomes(pop,i,placement,mix));
+    curveSignature=curvesKey;
+  }
+  for(const name of ['mean','variance']) get(name).closest('label').hidden=!moments;
+  for(const name of ['lo','hi']) get(name).closest('label').hidden=moments;
   get('highShare').closest('label').hidden=shape!=='two';
+  mixControl.closest('label').hidden=shape!=='matched' || variance===0 || variance===maxVariance;
   get('mix').closest('label').hidden=placement!=='mix';
-  const displays={lo:(lo/100).toFixed(2),hi:(hi/100).toFixed(2),rho:value('rho')+'%',highShare:highShare+'%',random:share+'%',mix:value('mix')+'%'};
+  const note=lab.querySelector('[data-moment-note]');
+  note.hidden=!moments;
+  note.textContent='At this mean, variance can range from 0 to '+maxVariance.toFixed(4)+'. Switch between Beta and two groups to compare shapes at the same moments.';
+  const displays={mean:mean.toFixed(2),variance:variance.toFixed(4),matchedShare:percent(pop.strong),lo:(lo/100).toFixed(2),hi:(hi/100).toFixed(2),rho:value('rho')+'%',highShare:highShare+'%',random:share+'%',mix:value('mix')+'%'};
   for(const [id,out] of Object.entries(displays)) lab.querySelector('#out-'+id).textContent=out;
   const result=results[share];
   for(const key of ['accuracy','aligned','rejected','falsePass']){
     lab.querySelector('[data-stat="'+key+'"]').textContent=result[key]===null ? 'Boundary' : percent(result[key]);
   }
-  const info=['Mean η '+pop.mean.toFixed(2)+' · SD '+pop.sd.toFixed(2)+'.'];
+  const info=['Mean η '+pop.mean.toFixed(2)+' · Variance '+(pop.sd**2).toFixed(4)+'.'];
+  if(shape==='matched' && variance>0) info.push(percent(1-pop.strong)+' at η = '+pop.lo.toFixed(3)+' and '+percent(pop.strong)+' at η = '+pop.hi.toFixed(3)+'.');
   if(placement==='mix' && share) info.push(percent(result.highRandom/(share/100))+' of random voters come from the higher-capability group.');
   if(result.accuracy===null) info.push('At or numerically indistinguishable from 50%, the limiting shares alone do not determine the verdict.');
   lab.querySelector('[data-info]').textContent=info.join(' ');
