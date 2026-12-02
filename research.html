@@ -124,8 +124,8 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 .research-tldr-details[open] .tldr-see-less { display: inline; }
 .research-tldr-details[open] > .research-tldr { margin-top: 12px; }
 </style>
-<link rel="stylesheet" href="authority/chart.css?v=5">
-<script type="module" src="authority/chart.mjs?v=5"></script>
+<link rel="stylesheet" href="authority/chart.css?v=6">
+<script type="module" src="authority/chart.mjs?v=6"></script>
 </head>
 <body>
 <div class="max-w-4xl mx-auto px-6 py-12">
@@ -219,8 +219,18 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
     <h4 id="crowd-heading">How accurate is the crowd?</h4>
     <p>Large-crowd limit (n → ∞). Compare two populations with mean 0.50 and variance 0.04, or edit the groups yourself.</p>
     <div class="crowd-actions"><button type="button" data-population="A">Population A · two groups</button><button type="button" data-population="B">Population B · three groups</button></div>
+    <fieldset class="crowd-shapes"><legend>Capability distribution</legend>
+     <div class="crowd-shape-options">
+      <label><input type="radio" name="shape" value="beta" checked><span>Beta distribution</span></label>
+      <label><input type="radio" name="shape" value="matched"><span>Two groups with the same moments</span></label>
+      <label><input type="radio" name="shape" value="two"><span>Two groups</span></label>
+      <label><input type="radio" name="shape" value="even"><span>Even spread</span></label>
+      <label><input type="radio" name="shape" value="center"><span>Concentrated in the middle</span></label>
+      <label><input type="radio" name="shape" value="tails"><span>Concentrated at the ends</span></label>
+      <label><input type="radio" name="shape" value="custom"><span>Custom capability groups</span></label>
+     </div>
+    </fieldset>
     <div class="controls">
-     <label>Capability distribution<select name="shape"><option value="custom">Custom capability groups</option><optgroup label="Set mean and variance"><option value="beta" selected>Beta distribution</option><option value="matched">Two groups with the same moments</option></optgroup><optgroup label="Range presets"><option value="two">Two groups</option><option value="even">Even spread</option><option value="center">Concentrated in the middle</option><option value="tails">Concentrated at the ends</option></optgroup></select></label>
      <label>Who clicks at random?<select name="placement"><option value="spread">Across capability ranks</option><option value="high">Highest capability first</option><option value="low">Lowest capability first</option><option value="mix">Choose the two-group split</option></select></label>
 <label>Mean capability E[η] <output id="out-mean"></output><input name="mean" type="range" min="0" max="1" step="0.01" value="0.50"></label>
 <label>Capability variance Var(η) <output id="out-variance"></output><input name="variance" type="range" min="0" max="0.25" step="0.0001" value="0.05"></label>

@@ -66,7 +66,7 @@ lab.querySelector('[data-add-group]').addEventListener('click', () => {
 });
 lab.querySelectorAll('[data-population]').forEach(button => button.addEventListener('click', () => {
   groups = makeGroups(button.dataset.population);
-  get('shape').value = 'custom';
+  lab.querySelector('[name=shape][value=custom]').checked = true;
   renderGroups(true);
   update();
 }));
@@ -117,7 +117,7 @@ function update(event){
     else get('lo').value=get('hi').value;
   }
   const rho=value('rho')/100;
-  const shape=get('shape').value;
+  const shape=lab.querySelector('[name=shape]:checked').value;
   const custom=shape==='custom';
   lab.querySelector('[data-group-editor]').hidden=!custom;
   const moments=shape==='beta' || shape==='matched';
