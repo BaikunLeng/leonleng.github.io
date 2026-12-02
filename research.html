@@ -124,8 +124,8 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 .research-tldr-details[open] .tldr-see-less { display: inline; }
 .research-tldr-details[open] > .research-tldr { margin-top: 12px; }
 </style>
-<link rel="stylesheet" href="authority/chart.css?v=8">
-<script type="module" src="authority/chart.mjs?v=8"></script>
+<link rel="stylesheet" href="authority/chart.css?v=9">
+<script type="module" src="authority/chart.mjs?v=9"></script>
 </head>
 <body>
 <div class="max-w-4xl mx-auto px-6 py-12">
@@ -224,7 +224,7 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
      </figure>
      <p>Draw across the chart. A higher curve puts more voters in that capability range.</p>
      <p data-density-shares></p>
-     <button type="button" data-reset-density>Reset curve</button>
+     <button type="button" data-reset-density>Reset curve</button> <button type="button" data-edit-moments>Adjust mean and variance (Beta)</button>
     </div>
     <div data-group-editor hidden>
      <figure class="crowd-editor"><figcaption>Population share</figcaption>
@@ -255,7 +255,7 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
     </fieldset>
     </details>
     <div class="controls">
-     <label>Who clicks at random?<select name="placement"><option value="spread">Across capability ranks</option><option value="high">Highest capability first</option><option value="low">Lowest capability first</option><option value="mix">Choose the two-group split</option></select></label>
+     <label>Who clicks at random?<select name="placement"><option value="bands" selected>Set rates by capability range</option><option value="spread">Across capability ranks</option><option value="high">Highest capability first</option><option value="low">Lowest capability first</option><option value="mix">Choose the two-group split</option></select></label>
 <label>Mean capability E[η] <output id="out-mean"></output><input name="mean" type="range" min="0" max="1" step="0.01" value="0.50"></label>
 <label>Capability variance Var(η) <output id="out-variance"></output><input name="variance" type="range" min="0" max="0.25" step="0.0001" value="0.05"></label>
 <label hidden>Higher-capability share at these moments <output id="out-matchedShare"></output><input name="matchedShare" type="range" min="0" max="100" step="any" value="50"></label>
@@ -266,6 +266,15 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 <label>Random-voter share ε <output id="out-random"></output><input name="random" type="range" min="0" max="100" value="20"></label>
 <label hidden>Target higher-capability share among random voters <output id="out-mix"></output><input name="mix" type="range" min="0" max="100" value="55"></label>
     </div>
+    <fieldset data-band-editor class="crowd-shapes"><legend>Random voters by capability</legend>
+     <p>Set the upper edge of each range and the percentage who click at random within it. Moving the overall share adjusts all ranges together.</p>
+     <div data-bands></div><button type="button" data-split-band>Add capability range</button>
+     <template data-band-template><div class="crowd-group">
+      <label><span data-band-label></span><input type="number" min="0" max="1" step="any" data-edge></label>
+      <label>Random voters (%)<input type="number" min="0" max="100" step="any" data-rate></label>
+      <button type="button" data-merge>Merge</button>
+     </div></template>
+    </fieldset>
     <p data-moment-note></p>
     <figure><figcaption>Capability distribution · green: sincere · gray: random</figcaption><canvas data-dist role="img" aria-label="Population shares by capability and voting behavior"></canvas></figure>
     <p data-info></p>

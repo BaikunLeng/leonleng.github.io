@@ -131,14 +131,21 @@ export function population(shape,lo,hi,strong,rho,law=null) {
   }
   const mean=two ? lo+(hi-lo)*strong : (lo+hi)/2;
   const unitVariance=two ? strong*(1-strong) : ({even:1/12,center:1/24,tails:1/8})[shape];
-  const ranks=Array.from({length:11},(_,i)=>{
-    if(i===10) return 1;
-    const edge=i/10;
+  // Use strict lower bounds so a point mass on a band edge belongs to the upper band.
+  function below(edge) {
     if(two) return (lo<edge ? 1-strong : 0)+(hi<edge ? strong : 0);
     if(lo===hi) return lo<edge ? 1 : 0;
     return law ? law.lower(edge) : cdf(edge,shape,lo,hi);
-  });
-  return {two,strong,lo,hi,rateLo,rateHi,prefix,mean:law?.mean ?? mean,sd:law?.sd ?? (hi-lo)*Math.sqrt(unitVariance),ranks,rho};
+  }
+  function votePrefix(rank) {
+    if(two) return [0,1].map(w => Math.min(rank,1-strong)*(rateLo[w]-.5)+Math.max(0,rank-1+strong)*(rateHi[w]-.5));
+    if(rank>=1) return prefix[100];
+    const index=Math.floor(rank*100);
+    const extra=integrateRanks(Math.asin(Math.sqrt(index/100)),Math.asin(Math.sqrt(rank)));
+    return prefix[index].map((v,w)=>v+extra[w]);
+  }
+  const ranks=Array.from({length:11},(_,i)=>i===10 ? 1 : below(i/10));
+  return {below,votePrefix,two,strong,lo,hi,rateLo,rateHi,prefix,mean:law?.mean ?? mean,sd:law?.sd ?? (hi-lo)*Math.sqrt(unitVariance),ranks,rho};
 }
 function randomIntervals(p,eps,placement,mix) {
   if(placement==='spread') return [[0,1,eps]];
@@ -164,9 +171,12 @@ export function outcomes(p,share,placement,mix) {
     if(placement==='high') return p.prefix[100-share][w];
     return total-p.prefix[share][w];
   });
+  return verdict(p, eps, margins, intervals, highRandom);
+}
+function verdict(p, eps, margins, intervals, highRandom=0) {
   // For an exact critical share the limiting composition alone need not
   // identify passage. All fair clicks is a separate exact binomial limit.
-  const [aligned,falsePass]=margins.map(m=>share===100 ? .5 : Math.abs(m)<=1e-12 ? null : Number(m>0));
+  const [aligned,falsePass]=margins.map(m=>eps===1 ? .5 : Math.abs(m)<=1e-12 ? null : Number(m>0));
   const rejected=falsePass===null ? null : 1-falsePass;
   const accuracy=aligned===null || rejected===null ? null : p.rho*aligned+(1-p.rho)*rejected;
   return {aligned,falsePass,rejected,accuracy,
@@ -187,9 +197,11 @@ export function groupPopulation(groups, rho) {
   const variance = sorted.reduce((sum, group) => sum + group.share * (group.eta - mean) ** 2, 0);
   const ranks = Array(11).fill(0);
   const prefix = Array.from({length: 101}, () => [0, 0]);
+  const segments = [];
   let start = 0;
   for (const {eta, share} of sorted) {
     const rates = passRates(eta, rho);
+    segments.push({eta,start,share,rates});
     for (let i = 1; i <= 100; i++) {
       const mass = Math.max(0, Math.min(share, i / 100 - start));
       for (let w = 0; w < 2; w++) prefix[i][w] += mass * (rates[w] - .5);
@@ -199,7 +211,10 @@ export function groupPopulation(groups, rho) {
     }
     start += share;
   }
-  return {rho, mean, sd: Math.sqrt(variance), prefix, ranks, two: false, strong: 0};
+  const below = edge => segments.reduce((sum,g)=>sum+(g.eta<edge ? g.share : 0),0);
+  const votePrefix = rank => [0,1].map(w=>segments.reduce((sum,g)=>
+    sum+Math.min(g.share,Math.max(0,rank-g.start))*(g.rates[w]-.5),0));
+  return {below, votePrefix, rho, mean, sd: Math.sqrt(variance), prefix, ranks, two: false, strong: 0};
 }
 
 // Normalize a linearly interpolated drawing. Integrating the linear density on
@@ -240,4 +255,29 @@ export function drawnLaw(heights) {
     return width * (i + Math.min(1, 2*area / (a + Math.sqrt(disc))));
   }
   return {mean, sd:Math.sqrt(Math.max(0,second/total-mean*mean)), lower, inverse};
+}
+
+export function capabilityBands(pop, edges) {
+  let left=0, previous=[0,0];
+  return edges.map((edge,i)=>{
+    const right=i===edges.length-1 ? 1 : Math.min(1,Math.max(left,pop.below(edge)));
+    const next=pop.votePrefix(right);
+    const band={left,right,mass:right-left,margin:next.map((v,w)=>v-previous[w])};
+    left=right;previous=next;
+    return band;
+  });
+}
+export function totalClickRate(bands,rates) {
+  if (bands.every((b,i)=>b.mass===0 || rates[i]===1)) return 1;
+  return Math.max(0,Math.min(1,bands.reduce((sum,b,i)=>sum+b.mass*rates[i],0)));
+}
+// Lower total clicking by thinning current random voters uniformly. Raise it
+// by moving an equal fraction of the remaining sincere voters in each band.
+export function scaleClickRates(rates,base,target) {
+  if(target===base) return rates.slice();
+  return rates.map(r=>target<base ? r*target/base : r+(1-r)*(target-base)/(1-base));
+}
+export function bandOutcomes(pop,bands,rates) {
+  const margins=[0,1].map(w=>bands.reduce((sum,b,i)=>sum+(1-rates[i])*b.margin[w],0));
+  return verdict(pop,totalClickRate(bands,rates),margins,bands.map((b,i)=>[b.left,b.right,rates[i]]));
 }

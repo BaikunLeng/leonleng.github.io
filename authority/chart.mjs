@@ -1,4 +1,4 @@
-import {population,drawnLaw,groupPopulation,momentPopulation,shareBounds,outcomes,histogram} from './model.mjs?v=8';
+import {population,drawnLaw,groupPopulation,momentPopulation,shareBounds,outcomes,histogram,capabilityBands,totalClickRate,scaleClickRates,bandOutcomes} from './model.mjs?v=9';
 const lab=document.querySelector('.authority-lab');
 const get=name=>lab.querySelector('[name="'+name+'"]');
 const value=name=>Number(get(name).value);
@@ -200,7 +200,7 @@ function drawDist(bins){
   ctx.fillStyle='#526264';ctx.textAlign='center';
   [0,0.5,1].forEach(t=>ctx.fillText(t===0.5?'η = 0.5':t,12+(w-24)*t,h-3));
 }
-function drawCurves(share){
+function drawCurves(share,current){
   const s=setup(curves);if(!s || !results.length)return;
   const {ctx,w,h}=s, left=35,right=w-12,top=10,bottom=h-20;
   const n=results.length-1,x=j=>left+(right-left)*j/n,y=p=>bottom-(bottom-top)*p;
@@ -217,8 +217,57 @@ function drawCurves(share){
     ctx.stroke();
   });
   ctx.setLineDash([]);ctx.strokeStyle='#758383';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x(share),top);ctx.lineTo(x(share),bottom);ctx.stroke();
-  keys.forEach((key,k)=>{ctx.fillStyle=colors[k];ctx.beginPath();ctx.arc(x(share),y(results[share][key]),3,0,2*Math.PI);ctx.fill()});
+  keys.forEach((key,k)=>{ctx.fillStyle=colors[k];ctx.beginPath();ctx.arc(x(share),y(current[key]),3,0,2*Math.PI);ctx.fill()});
 }
+let bandEdges=[.5,1], bandRates=[.2,.2], bands=[], bandSignature='';
+const bandRows=lab.querySelector('[data-bands]');
+function renderBands() {
+  if(bandRows.children.length!==bandEdges.length) {
+    bandRows.replaceChildren(...bandEdges.map(()=>lab.querySelector('[data-band-template]').content.cloneNode(true)));
+  }
+  bandEdges.forEach((edge,i)=>{
+    const row=bandRows.children[i], start=bandEdges[i-1] ?? 0;
+    row.querySelector('[data-band-label]').textContent='η from '+start+' to';
+    const upper=row.querySelector('[data-edge]'), rate=row.querySelector('[data-rate]');
+    upper.value=edge;upper.disabled=i===bandEdges.length-1;
+    rate.value=Number((100*bandRates[i]).toFixed(8));
+    rate.setAttribute('aria-label','Random voters from capability '+start+' to '+edge+' (%)');
+    row.querySelector('[data-merge]').disabled=bandEdges.length===1;
+  });
+}
+bandRows.addEventListener('change', event=>{
+  const input=event.target, i=Array.from(bandRows.children).indexOf(input.closest('.crowd-group'));
+  const v=input.valueAsNumber;
+  if(Number.isFinite(v) && input.validity.valid) {
+    if(input.hasAttribute('data-rate')) bandRates[i]=v/100;
+    else if(v>(bandEdges[i-1] ?? 0) && v<bandEdges[i+1]) bandEdges[i]=v;
+  }
+  renderBands();update();
+});
+lab.querySelector('[data-split-band]').addEventListener('click',()=>{
+  const widths=bandEdges.map((edge,i)=>edge-(bandEdges[i-1] ?? 0));
+  const i=widths.indexOf(Math.max(...widths));
+  bandEdges.splice(i,0,bandEdges[i]-widths[i]/2);
+  bandRates.splice(i,0,bandRates[i]);
+  renderBands();update();
+});
+bandRows.addEventListener('click',event=>{
+  if(!event.target.closest('[data-merge]') || bandEdges.length===1) return;
+  const i=Math.min(Array.from(bandRows.children).indexOf(event.target.closest('.crowd-group')),bands.length-2);
+  const mass=bands[i].mass+bands[i+1].mass;
+  if(mass) bandRates[i+1]=(bands[i].mass*bandRates[i]+bands[i+1].mass*bandRates[i+1])/mass;
+  bandEdges.splice(i,1);bandRates.splice(i,1);
+  renderBands();update();
+});
+lab.querySelector('[data-edit-moments]').addEventListener('click',()=>{
+  get('mean').value=pop.mean;
+  get('variance').max=value('mean')*(1-value('mean'));
+  get('variance').value=pop.sd**2;
+  lab.querySelector('[name=shape][value=beta]').checked=true;
+  lab.querySelector('.crowd-presets').open=true;
+  update();get('mean').focus();
+});
+renderBands();
 function update(event){
   if(value('lo')>value('hi')){
     if(event?.target===get('lo')) get('hi').value=get('lo').value;
@@ -245,7 +294,7 @@ function update(event){
   if(!two && get('placement').value==='mix') get('placement').value='spread';
   const placement=get('placement').value, mix=value('mix')/100;
   const lo=value('lo'),hi=value('hi'),highShare=value('highShare');
-  const share=value('random');
+  let share=value('random');
   const config=drawn ? JSON.stringify([rho,shape,heights]) : custom ? JSON.stringify([rho,shape,groups]) : moments ? [rho,shape,mean,variance,matchedShare].join() : [rho,shape,lo,hi,highShare].join();
   if(config!==signature){
     if(drawn) {
@@ -256,9 +305,25 @@ function update(event){
     } else pop=custom ? groupPopulation(groups.map(g => ({eta:g.eta, share:g.units/1000})),rho) : moments ? momentPopulation(shape,mean,variance,matchedShare,rho) : population(shape,lo/100,hi/100,highShare/100,rho);
     signature=config;
   }
-  const curvesKey=[config,placement,mix].join();
+  const byBand=placement==='bands';
+  lab.querySelector('[data-band-editor]').hidden=!byBand;
+  let base=0;
+  if(byBand) {
+    const key=[config,...bandEdges].join();
+    if(key!==bandSignature) {bands=capabilityBands(pop,bandEdges);bandSignature=key;}
+    base=totalClickRate(bands,bandRates);
+    if(event?.target===get('random')) {
+      bandRates=scaleClickRates(bandRates,base,share/100);
+      base=totalClickRate(bands,bandRates);
+      renderBands();
+    }
+    share=100*base;get('random').step='any';get('random').value=share;
+  } else {
+    share=Math.round(share);get('random').step='1';get('random').value=share;
+  }
+  const curvesKey=[config,placement,mix,...(byBand ? [...bandEdges,...bandRates] : [])].join();
   if(curvesKey!==curveSignature){
-    results=Array.from({length:101},(_,i)=>outcomes(pop,i,placement,mix));
+    results=Array.from({length:101},(_,i)=>byBand ? bandOutcomes(pop,bands,scaleClickRates(bandRates,base,i/100)) : outcomes(pop,i,placement,mix));
     curveSignature=curvesKey;
   }
   for(const name of ['mean','variance']) get(name).closest('label').hidden=!moments;
@@ -269,9 +334,9 @@ function update(event){
   const note=lab.querySelector('[data-moment-note]');
   note.hidden=!moments;
   note.textContent='At this mean, variance can range from 0 to '+maxVariance.toFixed(4)+'. Switch between Beta and two groups to compare shapes at the same moments.';
-  const displays={mean:mean.toFixed(2),variance:variance.toFixed(4),matchedShare:percent(pop.strong),lo:(lo/100).toFixed(2),hi:(hi/100).toFixed(2),rho:value('rho')+'%',highShare:highShare+'%',random:share+'%',mix:value('mix')+'%'};
+  const displays={mean:mean.toFixed(2),variance:variance.toFixed(4),matchedShare:percent(pop.strong),lo:(lo/100).toFixed(2),hi:(hi/100).toFixed(2),rho:value('rho')+'%',highShare:highShare+'%',random:Number(share.toFixed(2))+'%',mix:value('mix')+'%'};
   for(const [id,out] of Object.entries(displays)) lab.querySelector('#out-'+id).textContent=out;
-  const result=results[share];
+  const result=byBand ? bandOutcomes(pop,bands,bandRates) : results[share];
   for(const key of keys) lab.querySelector('[data-pass-share="'+key+'"]').textContent=percent(result[key]);
   for(const key of ['accuracy','aligned','rejected','falsePass']){
     lab.querySelector('[data-stat="'+key+'"]').textContent=result[key]===null ? 'Boundary' : percent(result[key]);
@@ -282,12 +347,12 @@ function update(event){
   if(result.accuracy===null) info.push('At or numerically indistinguishable from 50%, the limiting shares alone do not determine the verdict.');
   lab.querySelector('[data-info]').textContent=info.join(' ');
   if(drawn) drawDensity();
-  drawDist(histogram(pop,result.intervals));drawCurves(share);
+  drawDist(histogram(pop,result.intervals));drawCurves(share,result);
 }
 function selectPoint(e){
   const box=curves.getBoundingClientRect(), pct=100*(e.clientX-box.left-35)/(box.width-47);
   get('random').value=Math.round(Math.max(0,Math.min(100,pct)));
-  update();
+  update({target:get('random')});
 }
 curves.addEventListener('pointerdown',selectPoint);
 curves.addEventListener('pointermove',e=>{if(e.buttons===1)selectPoint(e)});
