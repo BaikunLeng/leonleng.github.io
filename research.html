@@ -112,6 +112,9 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 .research-keywords { display: contents; }
 .research-keywords[hidden] { display: none; }
 .research-topic-nav #research-keywords-toggle { color: #32715b; text-decoration: underline; }
+/* Reserve the selected label width so changing topics never reflows the list. */
+.research-topic-nav button[aria-pressed] { display: inline-grid; }
+.research-topic-nav button[aria-pressed]::after { content: attr(data-label); font-weight: 650; visibility: hidden; height: 0; overflow: hidden; }
 .research-topic-nav button:focus-visible { outline: 2px solid #32715b; outline-offset: 3px; border-radius: 2px; }
 
 /* Progressive disclosure for the two detailed project summaries. */
@@ -271,7 +274,7 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
    <figure class="research-figure"><a href="authority/dashboard.html" aria-label="Open the On Whose Authority interactive playground"><img src="authority/oversight-regimes-cover.svg" width="1600" height="900" alt="Three oversight regimes compared: firm self-review, paid expert panel and unpaid trial crowd"></a></figure>
    <div class="research-caption"><h3>On Whose Authority? The Economics of Scalable Oversight for AI Alignment</h3>
    <p class="research-byline"><strong>Leon Leng</strong>, Rowena Gan, Shi Chen</p>
-   <p class="research-topic-label">2026 · AI for social science, economics and finance <span class="research-tag">AI Alignment</span> <span class="research-tag">Scalable Oversight</span></p>
+   <p class="research-topic-label">2026 · AI for social science, economics and finance <span class="research-tag">AI Alignment</span> <span class="research-tag">Theory</span></p>
    <p class="research-tldr"><strong>TLDR:</strong> As AI models become more capable, they can outperform the people asked to evaluate them. How can human oversight keep pace? We study the economics of scalable oversight for AI alignment when evaluators can gather evidence about a model’s safety but no one can verify whether it meets the standard, even after release. Who should have the authority to release it? The firm can evaluate its own model and choose what to report, pay experts from outside institutions and accept their majority verdict, or let unpaid trial users decide by majority vote. Each arrangement can maximize the firm’s profit even when another makes fewer release errors. An expert panel, for instance, may prevent more mistaken releases than a trial crowd yet cost the firm more than those mistakes would. Crowd oversight also depends on whose evidence counts. With the same mix of abilities and the same share of random votes, changing who votes at random can turn rejection of an unsafe model into approval.</p>
    <p class="research-status"><span>Preprint</span> <span class="research-link-separator" aria-hidden="true">/</span> <a href="authority/dashboard.html">Website</a> <strong aria-hidden="true">·</strong> <a href="https://drive.google.com/file/d/1iv5Ngtu_LWsXm1a8t5SIGWbZYEIh14uL/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Draft available upon request</a></p></div></article>
 
@@ -312,7 +315,7 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
     <span id="causal-ai"></span>
     <h3>Causal Benchmark and Post-training</h3>
     <p class="research-byline"><strong>Leon Leng</strong>, Shichao Han, Daimin Tang, Yong Wang, Shi Chen</p>
-    <p class="research-topic-label">2026 · AI for social science, economics and finance <span class="research-tag">Causal Inference</span> <span class="research-tag">Benchmarking</span> <span class="research-tag">Post-training</span> <span class="research-tag">Industry</span></p>
+    <p class="research-topic-label">2026 · AI for social science, economics and finance <span class="research-tag">Causal Inference</span> <span class="research-tag">Benchmark</span> <span class="research-tag">Post-training</span> <span class="research-tag">Industry</span></p>
     <p class="research-collaboration">Working with <a href="https://www.tencent.com/en-us/" target="_blank" rel="noopener noreferrer">Tencent</a></p>
     <p class="research-tldr"><strong>TL;DR:</strong> Can language models reliably carry out causal analysis? Can post-training improve an open model’s capabilities in this domain while preserving its existing skills? We combine capability evaluation through Causal Bench with a study of open-model post-training to examine what models can currently do, what training changes, and why those changes occur.</p>
     <details class="research-tldr-details">
@@ -452,67 +455,63 @@ keywordLabels.forEach((label, key) => {
 });
 const keywordButtons = [...keywordContainer.querySelectorAll('button')];
 const viewButtons = [...document.querySelectorAll('.research-view-tabs button')];
-let selectedResearchTopic = 'all', selectedResearchView = 'all', selectedResearchKeyword = null;
+const filters = [...topicButtons, ...keywordButtons];
+const allTopics = topicButtons.find(button => button.dataset.topic === 'all');
+let selectedFilter = allTopics;
+let selectedResearchView = 'all';
 
-function setKeywordsExpanded(expanded) {
- keywordToggle.setAttribute('aria-expanded', String(expanded));
- keywordToggle.textContent = expanded ? 'Less' : 'More';
- keywordContainer.hidden = !expanded;
+function updateKeywordVisibility() {
+ const expanded = keywordToggle.getAttribute('aria-expanded') === 'true';
+ keywordContainer.hidden = !expanded && !selectedFilter.hasAttribute('data-keyword');
+ keywordButtons.forEach(button => {
+  button.hidden = !expanded && button !== selectedFilter;
+ });
 }
 
 function filterResearch() {
- const eligible = [...itemKeywords.keys()].filter(item =>
-  (selectedResearchView === 'all' || item.closest('.research-section').dataset.section === selectedResearchView) &&
-  (selectedResearchTopic === 'all' || item.dataset.topic === selectedResearchTopic)
- );
- if (selectedResearchKeyword && !eligible.some(item => itemKeywords.get(item).has(selectedResearchKeyword))) {
-  selectedResearchKeyword = null;
- }
- const visible = new Set(eligible.filter(item => !selectedResearchKeyword || itemKeywords.get(item).has(selectedResearchKeyword)));
- const visibleKeywords = new Set();
+ const {topic, keyword} = selectedFilter.dataset;
+ let count = 0;
  for (const [item, keys] of itemKeywords) {
-  item.hidden = !visible.has(item);
-  if (!item.hidden) keys.forEach(key => visibleKeywords.add(key));
+  const inView = selectedResearchView === 'all' || item.closest('.research-section').dataset.section === selectedResearchView;
+  const matches = keyword ? keys.has(keyword) : topic === 'all' || item.dataset.topic === topic;
+  item.hidden = !(inView && matches);
+  if (!item.hidden) count++;
  }
  document.querySelectorAll('.research-section').forEach(section => {
   section.hidden = !section.querySelector('.research-item:not([hidden])');
  });
- topicButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.topic === selectedResearchTopic)));
+ filters.forEach(button => button.setAttribute('aria-pressed', String(button === selectedFilter)));
  viewButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.view === selectedResearchView)));
- keywordButtons.forEach(button => {
-  button.hidden = !visibleKeywords.has(button.dataset.keyword);
-  button.setAttribute('aria-pressed', String(button.dataset.keyword === selectedResearchKeyword));
- });
- keywordToggle.hidden = visibleKeywords.size === 0;
- if (keywordToggle.hidden) setKeywordsExpanded(false);
- document.querySelector('.research-empty').hidden = visible.size !== 0;
- document.querySelector('.research-filter-status').textContent = visible.size + ' research items shown';
+ updateKeywordVisibility();
+ document.querySelector('.research-empty').hidden = count !== 0;
+ document.querySelector('.research-filter-status').textContent = count + ' research items shown';
 }
-topicButtons.forEach(button => button.addEventListener('click', () => {
- selectedResearchTopic = button.dataset.topic;
- selectedResearchKeyword = null;
+
+function resetResearchFilters() {
+ selectedFilter = allTopics;
+ selectedResearchView = 'all';
  filterResearch();
-}));
+}
+
+filters.forEach(button => {
+ button.dataset.label = button.textContent;
+ button.addEventListener('click', () => {
+  if (button === allTopics) return resetResearchFilters();
+  selectedFilter = button;
+  filterResearch();
+ });
+});
 viewButtons.forEach(button => button.addEventListener('click', () => {
  selectedResearchView = button.dataset.view;
  filterResearch();
 }));
-document.getElementById('reset-research-filters').addEventListener('click', () => {
- selectedResearchTopic = selectedResearchView = 'all';
- selectedResearchKeyword = null;
- filterResearch();
-});
-keywordButtons.forEach(button => button.addEventListener('click', () => {
- selectedResearchKeyword = selectedResearchKeyword === button.dataset.keyword ? null : button.dataset.keyword;
- filterResearch();
-}));
+document.getElementById('reset-research-filters').addEventListener('click', resetResearchFilters);
+keywordToggle.hidden = keywordButtons.length === 0;
 keywordToggle.addEventListener('click', () => {
- const expanded = keywordContainer.hidden;
- setKeywordsExpanded(expanded);
- if (!expanded && selectedResearchKeyword) {
-  selectedResearchKeyword = null;
-  filterResearch();
- }
+ const expanded = keywordToggle.getAttribute('aria-expanded') !== 'true';
+ keywordToggle.setAttribute('aria-expanded', String(expanded));
+ keywordToggle.textContent = expanded ? 'Less' : 'More';
+ updateKeywordVisibility();
 });
 filterResearch();
 </script>
