@@ -1,0 +1,44 @@
+#agent-organizations h3 a {text-decoration:none}
+#agent-organizations h3 a:hover {text-decoration:underline}
+#agent-networks {--ink:#382e24;--rust:#a13e10;--rule:#bca88e89;font:normal 16px/1.15 'Iowan Old Style',Georgia,serif;color:var(--ink);container-type:inline-size}
+#agent-networks .sheet {background:#f9f0e3;isolation:isolate;position:relative;border-radius:8px}
+#agent-networks .article-link {display:block;border-radius:8px}
+#agent-networks .article-link img {border-radius:inherit}
+#agent-networks.ready .article-link {position:absolute;inset:0;z-index:1}
+#agent-networks .article-link:hover {box-shadow:inset 0 0 0 1px #a13e1066}
+#agent-networks .article-link:focus-visible {outline-color:var(--rust)}
+#agent-networks .interactive {padding:0 3.6%}
+#agent-networks .interactive::before {content:"";position:absolute;inset:0;z-index:-1;border-radius:8px;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.59' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");opacity:.18;mix-blend-mode:multiply}
+#agent-networks .figure-head {display:flex;align-items:center;justify-content:space-between;letter-spacing:-.032em;font-size:3.58cqw;padding:2% 0;border-bottom:1px solid var(--rule)}
+#agent-networks .choices {display:flex;align-items:center;font:500 13px 'Helvetica Neue',Arial,sans-serif;letter-spacing:normal;color:#624f3d;gap:1px}
+#agent-networks .choices span {margin-right:.5em}
+#agent-networks .choices button {position:relative;z-index:2;background:none;border:0;color:inherit;font:500 14px 'Helvetica Neue',Arial,sans-serif;min-width:6cqw;min-height:34px;cursor:pointer;padding:0}
+#agent-networks .choices button[aria-pressed=true] {color:var(--rust);font-weight:600}
+#agent-networks .choices button[aria-pressed=true]::after {content:"";position:absolute;inset:auto 14% 0;height:2px;background:currentColor}
+#agent-networks .choices button:hover {color:var(--rust)}
+#agent-networks .choices button:focus-visible {outline:2px solid var(--rust);outline-offset:0}
+#agent-networks .net-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));text-align:center;padding:3% 0}
+#agent-networks .network + .network {border-left:1px solid var(--rule)}
+#agent-networks .network b {font-size:clamp(15px,3.2cqw,19px);font-weight:400;letter-spacing:-.03em}
+#agent-networks .network svg {display:block;width:79%;height:auto;margin:3% auto;overflow:visible}
+#agent-networks .network output {font:400 clamp(11px,2.3cqw,13px)/1.2 'Helvetica Neue',Arial,sans-serif;color:#53463c}
+#agent-networks .network strong {font:400 clamp(23px,4.9cqw,30px)/1 'Iowan Old Style',Georgia,serif;letter-spacing:-.04em;color:var(--rust);vertical-align:-.09em}
+#agent-networks .key {display:flex;align-items:center;justify-content:center;gap:6px 3.5%;flex-wrap:wrap;border-top:1px solid var(--rule);padding:2.6% 0;font:400 clamp(11px,2.15cqw,13px)/1.3 'Helvetica Neue',Arial,sans-serif;color:#544538}
+#agent-networks .key span {display:flex;align-items:center;gap:6px}
+#agent-networks .key span::before {content:'';width:7px;height:7px;border-radius:50%;background:var(--ink)}
+#agent-networks .key span:nth-child(2)::before {background:var(--rust);transform:rotate(45deg);border-radius:0}
+#agent-networks .key span:last-child::before {width:16px;height:2px;background:var(--rust)}
+#agent-networks .sr-study {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+@container (max-width:485px) {
+ #agent-networks .figure-head {flex-direction:column;padding:5% 0 1%;gap:5px;font-size:clamp(17px,5.45cqw,23px);text-align:center}
+ #agent-networks .choices button {min-width:40px;min-height:38px}
+ #agent-networks .network svg {width:94%;margin-block:4%}
+ #agent-networks .network strong {display:block;margin-bottom:2px}
+ #agent-networks .key {column-gap:15px}
+ #agent-networks .key span:last-child {flex-basis:100%;justify-content:center}
+}
+@media(prefers-reduced-motion:no-preference) {
+ #agent-networks .trace {animation:ot-route .6s ease-out both}
+ #agent-networks .trace.second {animation-delay:.4s}
+ @keyframes ot-route {from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+}
