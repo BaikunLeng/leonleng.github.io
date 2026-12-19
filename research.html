@@ -129,6 +129,12 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 #worldlet .research-status a { white-space: nowrap; }
 @media (max-width: 460px) { #worldlet .research-status { font-size: 13px; column-gap: 5px; } }
 @media (max-width: 370px) { #worldlet .research-status { font-size: 12px; column-gap: 2px; letter-spacing: -.025em; } }
+
+#auto-research .ar-tour { position:relative;overflow:hidden;border-radius:8px; }
+#auto-research .ar-tour video { display:block;width:100%;height:auto;aspect-ratio:8/5;cursor:pointer; }
+#auto-research .ar-tour button { position:absolute;right:6px;top:6px;border:0;border-radius:50%;color:#223550;background:#ffffffce;width:32px;height:32px;padding:8px;cursor:pointer; }
+#auto-research .ar-tour button:hover { background:white; }
+#auto-research .ar-tour button:focus-visible { outline-offset:1px; }
 </style>
 
 
@@ -417,7 +423,13 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
     </div>
    </article>
    <article class="research-item" data-topic="knowledge" id="auto-research">
-    <figure class="research-figure"><a href="https://auto-researching.com/"><img src="images/research/auto-research-evidence.jpg" width="1665" height="921" alt="Auto Research with an example library of five sources on developer productivity and a question about why two studies found different effects of AI." loading="lazy" /></a></figure>
+    <figure class="research-figure ar-tour">
+     <video muted playsinline loop controls preload="none" width="1152" height="720" poster="images/research/auto-research-tour.jpg" aria-label="Auto Research demo. Search for AI tools, follow a citation in a saved summary and read the highlighted finding in the METR study.">
+      <source src="images/research/auto-research-preview.mp4" type="video/mp4">
+      <a href="images/research/auto-research-preview.mp4">Watch the 12-second demo</a>
+     </video>
+     <button type="button" hidden aria-label="Play demo"><svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3L17 10L5 17Z"/></svg></button>
+    </figure>
     <div class="research-caption">
      <h3><a href="https://auto-researching.com/">Auto Research: A Personal Research Library</a></h3>
      <p class="research-byline"><strong>Leon Leng</strong></p>
@@ -428,7 +440,7 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
       <p class="research-tldr">In <a href="https://arxiv.org/abs/2302.06590">one experiment</a>, developers with access to GitHub Copilot built a JavaScript HTTP server 55.8% faster. In <a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/">a 2025 study by METR</a>, experienced developers took 19% longer with AI tools on issues in repositories they knew well. What would happen if the same developers used the same tool on both familiar and unfamiliar codebases?</p>
       <p class="research-tldr">I built Auto Research so I could return to questions like this as new evidence comes in. Follow a researcher or subscribe to a publication via RSS, and new papers and articles arrive in one inbox. You can compare them with earlier work, keep your own notes alongside AI summaries, and export the collection as Markdown.</p>
      </details>
-     <p class="research-status"><a href="https://auto-researching.com/">Try Auto Research ↗</a></p>
+     <p class="research-status"><a href="https://auto-researching.com/">Try Auto Research ↗</a> <span class="research-link-separator" aria-hidden="true">/</span> <a href="images/research/auto-research-evidence.jpg">View interface</a></p>
     </div>
    </article>
    <article class="research-item" data-topic="social-economics" id="ai-supply-chain">
@@ -568,5 +580,28 @@ document.querySelectorAll('.film-player video').forEach(video => {
 });
 </script>
 <script src="images/research/officetown/article/network.js"></script>
+<script>
+(() => {
+ const root=document.querySelector('#auto-research .ar-tour');
+ const v=root.querySelector('video'),btn=root.querySelector('button');
+ const motion=matchMedia('(prefers-reduced-motion: reduce)');
+ let active=false,manual=null;
+ const update=()=>{
+   btn.setAttribute('aria-label',v.paused?'Play demo':'Pause demo');
+   btn.querySelector('path').setAttribute('d',v.paused?'M5 3L17 10L5 17Z':'M4 3H8V17H4ZM12 3H16V17H12Z');
+ };
+ const sync=()=>{
+   if(active&&!document.hidden&&(manual??!motion.matches))v.play().catch(update);
+   else v.pause();
+ };
+ v.controls=false;btn.hidden=false;
+ const toggle=()=>{manual=v.paused;sync()};
+ btn.onclick=toggle;v.onclick=toggle;
+ v.addEventListener('play',update);v.addEventListener('pause',update);
+ document.addEventListener('visibilitychange',sync);
+ motion.addEventListener('change',()=>{manual=null;sync()});
+ new IntersectionObserver(([entry])=>{active=entry.intersectionRatio>=.35;sync()},{threshold:[0,.35]}).observe(root);
+})();
+</script>
 </body>
 </html>
